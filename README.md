@@ -16,7 +16,10 @@ A Quarto website, built in R. The finished site lives in the `docs/` folder, whi
 | About Me | `about.qmd` |
 | Resume | `resume.qmd` |
 | Projects | `projects/*.qmd` (one file per case study) |
-| Notes and Now | `notes.qmd` |
+| Now (home page list) | `index.qmd`, in the `#now` section |
+| 60-second brief (recruiter path) | `brief.qmd` |
+| Model against simple guess strip | `projects/index.qmd` (numbers come from each case study; update a row if its page changes) |
+| Share card (LinkedIn preview) | `assets/img/share-card.png`, set in `_quarto.yml` |
 | Game | `play.qmd` and `assets/js/game.js` |
 | Live well view (home) | `assets/js/drillview.js` |
 | Music engine | `assets/js/field.js` (tracks, chords, tempo at the top) |
@@ -33,9 +36,9 @@ A Quarto website, built in R. The finished site lives in the `docs/` folder, whi
 
 - **B-side songs:** the YouTube video ids are in two places, `PICKS` in `assets/js/site.js` and `youtubeVideos` in `radio/index.html`. Keep them the same.
 - **Music:** the A-side plays the tracks listed in `assets/audio/playlist.js`. Put the mp3 files in `assets/audio/` and add one line per track there. While the list is empty, the site plays its built-in music. Music starts at 38% volume from the entrance choice on the home page, or on the visitor's first click elsewhere. Pausing lasts for that visit only.
-- **Personal page:** photos and a line for each place, plus hobbies.
-- **Notes:** the three note titles are placeholders.
-- **Projects:** each project page links to `github.com/ducle26/<repo>`. Create those repos as you finish each one.
+- **Personal page and Notes:** both are marked `draft: true`, so they are left out of the site and the menu. When one is ready, delete that line and add it back to the menu in `_quarto.yml`.
+- **Projects:** each project page links to `github.com/ducle26/<repo>`: rig-count-forecast, late-delivery-risk, tx-midterm-turnout, melbourne-housing.
+- **Rig count data:** to refresh, download the latest EIA file and replace `projects/data/NG_ENR_DRILL_S1_M.xls`, then render.
 
 ## Later list
 
@@ -53,6 +56,6 @@ library(tidyverse)
 
 ## Publish on GitHub Pages
 
-1. Make a repo named `your-username.github.io` and upload this whole folder.
+1. The repo is `ducle26/bill-portfolio`, served at https://ducle26.github.io/bill-portfolio/.
 2. In the repo: Settings > Pages > Deploy from a branch > `main` / `docs`.
-3. After any change: run `quarto render`, then commit and push.
+3. After any change: run `quarto render`, then commit and push with GitHub Desktop.

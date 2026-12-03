@@ -4,13 +4,14 @@ pagetitle: "Drill log · Duc (Bill) Le"
 ---
 
 ```{=html}
-<div id="sheet-meta" data-sheet="08" data-title="Drill log" data-top="5000" data-bottom="5200" data-log="off" hidden></div>
-<span class="label">Sheet 08 · Below TD</span>
+<div id="sheet-meta" data-sheet="06" data-title="Drill log" data-top="5000" data-bottom="5200" data-log="off" hidden></div>
+<span class="label">Sheet 06 · Below TD</span>
 <p class="lede muted" style="font-size:1.1rem;max-width:680px;margin-top:0.75rem">You made it past total depth. This page is for people who like to see how things are built.</p>
 
 <h2>How this site is built</h2>
 <table class="spec">
   <tr><th>Made with</th><td>R and Quarto in RStudio, hosted on GitHub Pages. The case studies are R Markdown files rendered straight into the site.</td></tr>
+  <tr><th>Help</th><td>I built this site with help from Claude, an AI assistant, which wrote much of the code and helped draft the pages. I picked the questions and the data, made the calls on what to keep, and edited the words. Each case study checks its own numbers before the page builds, so the text can't drift from the R output.</td></tr>
   <tr><th>The idea</th><td>The site is drawn like an engineering drawing of a well. You don't scroll down a page so much as drill down through it.</td></tr>
   <tr><th>Depth gauge</th><td>The ruler on the left counts feet as you scroll. Each page covers its own depth range.</td></tr>
   <tr><th>Title block</th><td>The box in the corner, like the one on every engineering drawing: name, sheet, depth, revision. Press it to shrink it.</td></tr>

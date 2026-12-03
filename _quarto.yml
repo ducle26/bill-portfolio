@@ -25,24 +25,31 @@ website:
         text: Core samples
       - href: resume.qmd
         text: Resume
-      - href: notes.qmd
-        text: Notes
       - href: play.qmd
         text: Play
-      - href: personal.qmd
-        text: Off the clock
     right:
       - icon: linkedin
         href: https://www.linkedin.com/in/duc-huy-le/
         aria-label: LinkedIn
   page-footer:
     left: "© 2026 Duc (Bill) Le · Built in R with Quarto"
-    right: "Rev 2026.10 · Sheet set BL-01"
+    right: "Rev 2026.12 · Sheet set BL-01"
+  # Notes and Off the clock are marked draft until they have real content.
+  draft-mode: gone
+  # The card that shows when the link is shared on LinkedIn and elsewhere
+  image: assets/img/share-card.png
+  open-graph: true
+  twitter-card:
+    card-style: summary_large_image
 
 # Keep the results of each page's R code. A page reruns its R only when that
 # page's own file changes, so the rest of the site builds in seconds.
 execute:
   freeze: auto
+
+# Every page shares the same preview card, rather than its first chart.
+image: assets/img/share-card.png
+image-alt: "Duc (Bill) Le. Procurement for downhole tools, supply chain analytics in R."
 
 # Load chart images only when they scroll into view.
 filters:

@@ -1,0 +1,30 @@
+---
+title: "The 60-second version"
+pagetitle: "60-second brief · Duc (Bill) Le"
+description-meta: "Duc (Bill) Le in one screen: procurement for downhole tools, an MS in Supply Chain Management at the University of Houston, and four R case studies."
+---
+
+```{=html}
+<div id="sheet-meta" data-sheet="01" data-title="Brief" data-top="0" data-bottom="500" data-log="off" hidden></div>
+<span class="label">Path A · Recruiter brief</span>
+<p class="lede" style="font-size:1.2rem;max-width:720px;margin-top:0.75rem">I buy the parts that go into downhole tools, and I'm learning to back that work with data. MS in Supply Chain Management at the University of Houston, graduating May 2027.</p>
+
+<table class="spec brief-spec">
+  <tr><th>Work</th><td>Procurement at Oliden Technology, a maker of MWD/LWD and rotary steerable tools: sourcing machined parts, keeping orders in step with drawing changes, supplier quality and the approved supplier process. 2024 to 2026.</td></tr>
+  <tr><th>Tools</th><td>SAP Business One · SAP Concur · Excel (Solver, @Risk, Monte Carlo) · R · Power BI</td></tr>
+  <tr><th>Also</th><td>Instructional assistant for SCM 4330 · Vice president, UH Supply Chain Club · ASCM certificates in procurement and planning</td></tr>
+  <tr><th>Looking for</th><td>Procurement and supply chain roles in oilfield services, from May 2027</td></tr>
+</table>
+
+<h2>Two projects worth a look</h2>
+<div class="card-grid">
+  <a class="card-bp" href="projects/rig-count.html"><span class="go">→</span><span class="label">CS-01 · Forecasting</span><h3>Rig count forecast</h3><p>A forecast beats "no change" for about a quarter, then the edge is gone. So it's a monthly check on when to refresh quotes, never a way to size an order.</p></a>
+  <a class="card-bp" href="projects/late-delivery.html"><span class="go">→</span><span class="label">CS-02 · Classification</span><h3>Late delivery risk</h3><p>Sorting shipments by a random forest's risk score put half of all late ones into the top fifth of the chase list.</p></a>
+</div>
+
+<div class="contact-row" style="margin-top:1.6rem">
+  <a class="bp-btn" href="assets/resume/Duc_Le_Resume.pdf" download="Duc_Le_Resume.pdf">Download resume (PDF)</a>
+  <a class="bp-btn-ghost" href="https://www.linkedin.com/in/duc-huy-le/">Message me on LinkedIn</a>
+  <a class="bp-btn-ghost" href="index.html">See the whole site</a>
+</div>
+```

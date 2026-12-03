@@ -509,6 +509,12 @@ results <- rbind(
   scores(test$Price, predict(tree_fit, test), "Decision tree"),
   scores(test$Price, predict(rf_fit,   test), "Random forest"))
 
+# The simple guess every model has to beat: the median sale price for that
+# type of home in that region, taken from the training sales.
+typical <- train %>% group_by(Type, Region) %>% summarise(g = median(Price), .groups = "drop")
+guess   <- test %>% left_join(typical, by = c("Type", "Region"))
+results <- rbind(results, scores(test$Price, log(guess$g), "Simple guess: type and region median"))
+
 test$pred_rf <- exp(predict(rf_fit, test))
 within10 <- mean(abs(test$pred_rf - test$Price) / test$Price <= 0.10) * 100
 within20 <- mean(abs(test$pred_rf - test$Price) / test$Price <= 0.20) * 100
@@ -522,7 +528,7 @@ results %>%
   kable(caption = "Accuracy on the 2,977 sales the models never saw", align = "lrrrr")
 ```
 
-The random forest wins on every measure. Its average miss is `r results$MAPE[3]`% of the sale price, against `r results$MAPE[1]`% for the regression and `r results$MAPE[2]`% for the tree. Put another way, `r round(within10)`% of its predictions land within 10% of the real price and `r round(within20)`% land within 20%.
+The random forest wins on every measure. Its average miss is `r results$MAPE[3]`% of the sale price, against `r results$MAPE[1]`% for the regression and `r results$MAPE[2]`% for the tree. The simple guess, the median price for that type of home in that region, misses by `r results$MAPE[4]`%, so the models earn their keep. Put another way, `r round(within10)`% of the forest's predictions land within 10% of the real price and `r round(within20)`% land within 20%.
 
 ```{r chart-pred}
 #| renderings: [light, dark]
@@ -658,7 +664,8 @@ cat("```{=html}\n<script type=\"application/json\" id=\"pg-data\">",
 #| include: false
 # The words on this page quote these numbers. Stop the build if they ever drift.
 stopifnot(nrow(raw) == 18396, ncol(raw) == 21, nrow(d) == 14885, nrow(test) == 2977,
-          round(within20) == 67, results$MAPE[3] == 17.8)
+          round(within20) == 67, results$MAPE[3] == 17.8,
+          !anyNA(guess$g), results$MAPE[4] > results$MAPE[1])
 ```
 ::::
 :::::

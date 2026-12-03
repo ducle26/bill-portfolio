@@ -18,8 +18,8 @@ pagetitle: "About · Duc (Bill) Le"
 
   <div>
     <h2 style="margin-top:0">Hi, I'm Bill</h2>
-    <p>My name is Duc Le, and most people call me Bill. I'm in my last year of an MS in Supply Chain Management at the University of Houston's Bauer College of Business, and I work in procurement at Oliden Technology in Stafford, which builds MWD/LWD and rotary steerable tools.</p>
-    <p>Most of my work is the part nobody sees: finding shops that can machine a part to print, keeping orders in step with drawing changes, and checking that what arrives is what we asked for. I like that the job sits between engineering, finance, and the supplier, and that a late part means a late tool.</p>
+    <p>My name is Duc Le, and most people call me Bill. I'm in my last year of an MS in Supply Chain Management at the University of Houston's Bauer College of Business, and I've worked in procurement at Oliden Technology in Stafford, which builds MWD/LWD and rotary steerable tools, most recently on a 2026 summer build.</p>
+    <p>Most of that work is the part nobody sees: finding shops that can machine a part to print, keeping orders in step with drawing changes, and checking that what arrives is what we asked for. I like that the job sits between engineering, finance, and the supplier, and that a late part means a late tool.</p>
     <p>At school I'm learning to back that work with data. This site collects what I've built, mostly in R.</p>
     <div class="btn-row">
       <a class="bp-btn" href="resume.html">See the resume</a>
@@ -34,7 +34,7 @@ pagetitle: "About · Duc (Bill) Le"
   <tr><th>Studying</th><td>MS, Supply Chain Management, University of Houston (Aug 2025 to May 2027)<br>BS, Supply Chain and Logistics Management, Oregon State University (2024)</td></tr>
   <tr><th>Route</th><td>Vietnam · Florida (high school at Windermere Preparatory School, 2018 to 2020) · Oregon · Houston</td></tr>
   <tr><th>Business interests</th><td>Supply chains for downhole and oilfield manufacturing · supplier quality and lead times · planning for long-lead parts</td></tr>
-  <tr><th>Analytics</th><td>R (tidyverse, ggplot2, tidyquant) · Excel modeling (Solver, @Risk, Monte Carlo simulation) · Power BI · Tableau · Python · JASP</td></tr>
+  <tr><th>Analytics</th><td>R (tidyverse, ggplot2, forecast, rpart, randomForest) · Excel modeling (Solver, @Risk, Monte Carlo simulation) · Power BI · Tableau · Python · JASP</td></tr>
   <tr><th>Systems</th><td>SAP Business One · SAP Concur · Power Automate · SharePoint</td></tr>
   <tr><th>Certificates</th><td>ASCM Supply Chain Procurement (2023) · ASCM Supply Chain Planning (2024) · AI for Supply Chains and Logistics (2026)</td></tr>
   <tr><th>Languages</th><td>English · Vietnamese</td></tr>

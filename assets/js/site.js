@@ -5,8 +5,8 @@
 (function () {
   "use strict";
   var ROOT = window.SITE_ROOT || "./";
-  var TOTAL_SHEETS = "08";
-  var LOG_TOTAL = 11; // pages that count toward "Logged"
+  var TOTAL_SHEETS = "06";
+  var LOG_TOTAL = 9; // pages that count toward "Logged": surface, about, resume, core samples and its four cases, play
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Storage can throw in private windows, so wrap every call.
@@ -108,7 +108,7 @@
       '<div class="tb-k-depth">Depth</div><div class="tb-depth">' + (sheet.bottom ? fmtFt(sheet.top) : "n/a") + "</div>" +
       '<div title="Rate of penetration: how fast you are scrolling">ROP</div><div class="tb-rop">0 ft/s</div>' +
       '<div title="Pages you have seen">Logged</div><div class="tb-log">' + Math.min(logged.length, LOG_TOTAL) + " / " + LOG_TOTAL + "</div>" +
-      "<div>Rev</div><div>2026.10</div>";
+      "<div>Rev</div><div>2026.12</div>";
     var small = store.get("bl-tb") === "small";
     if (small) tb.classList.add("small");
     function toggleTb() { tb.classList.toggle("small"); store.set("bl-tb", tb.classList.contains("small") ? "small" : "big"); }

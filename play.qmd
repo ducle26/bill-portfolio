@@ -4,8 +4,8 @@ pagetitle: "Steer the bit · Duc (Bill) Le"
 ---
 
 ```{=html}
-<div id="sheet-meta" data-sheet="06" data-title="Play" data-top="4600" data-bottom="5000" hidden></div>
-<span class="label">Sheet 06 · 4,600 to 5,000 ft</span>
+<div id="sheet-meta" data-sheet="05" data-title="Play" data-top="4600" data-bottom="5000" hidden></div>
+<span class="label">Sheet 05 · 4,600 to 5,000 ft</span>
 <p class="lede muted" style="font-size:1.1rem;max-width:700px;margin-top:0.75rem">Drill today's well. Steer down through the rock, land in the window at 4,000 ft, then turn sideways and stay inside the pay zone. Everyone gets the same well each day.</p>
 
 <div class="legend">

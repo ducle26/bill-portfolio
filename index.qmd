@@ -65,7 +65,7 @@ body-classes: home
   <div class="route-card sheet">
     <div data-for="recruiter">
       <span class="label label-orange">Path A</span>
-      <p>The short version: the <a href="resume.html">resume</a> (2 minutes), <a href="about.html">about me</a>, then <a href="#contact">contact</a>.</p>
+      <p>The short version: <a href="brief.html">me in 60 seconds</a>, then the <a href="resume.html">resume</a> and <a href="#contact">contact</a>.</p>
     </div>
     <div data-for="classmate">
       <span class="label label-orange">Path B</span>
@@ -221,11 +221,10 @@ body-classes: home
       <h2>Now</h2>
       <p class="muted">What I'm working on this month.</p>
       <ul class="now-list">
-        <li><span>Oct 2026</span><span>Building this site for BZAN 6351, in R and Quarto.</span></li>
-        <li><span>Oct 2026</span><span>Running a muesli company with my team in the ERPsim game.</span></li>
-        <li><span>Oct 2026</span><span>Helping students with Solver and @Risk as an IA for SCM 4330.</span></li>
+        <li><span>Dec 2026</span><span>Finishing BZAN 6351: four R case studies, all on this site.</span></li>
+        <li><span>Dec 2026</span><span>Wrapping up the fall term as an IA for SCM 4330.</span></li>
+        <li><span>Spring 2027</span><span>My last semester. I graduate in May 2027.</span></li>
       </ul>
-      <p style="margin-top:1.25rem"><a href="notes.html">Notes →</a></p>
     </div>
   </section>
 

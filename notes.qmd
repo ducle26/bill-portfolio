@@ -1,6 +1,8 @@
 ---
 title: "Notes"
 pagetitle: "Notes · Duc (Bill) Le"
+# Hidden until at least one note is written. Delete this line to publish the page.
+draft: true
 ---
 
 ```{=html}

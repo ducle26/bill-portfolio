@@ -1,6 +1,8 @@
 ---
 title: "Off the clock"
 pagetitle: "Off the clock · Duc (Bill) Le"
+# Hidden until the photos and hobbies are in. Delete this line to publish the page.
+draft: true
 ---
 
 ```{=html}

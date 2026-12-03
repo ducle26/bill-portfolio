@@ -118,6 +118,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="../styles/site.css">
+<meta property="og:title" content="CS-04 Melbourne housing · Duc (Bill) Le">
+<meta property="og:description" content="Supply chain and procurement for downhole tools. Analytics work in R.">
+<meta property="og:image" content="https://ducle26.github.io/bill-portfolio/assets/img/share-card.png">
+<meta property="og:site_name" content="Duc (Bill) Le">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:alt" content="Duc (Bill) Le. Procurement for downhole tools, supply chain analytics in R.">
+<meta name="twitter:title" content="CS-04 Melbourne housing · Duc (Bill) Le">
+<meta name="twitter:description" content="Supply chain and procurement for downhole tools. Analytics work in R.">
+<meta name="twitter:image" content="https://ducle26.github.io/bill-portfolio/assets/img/share-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image-height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image:alt" content="Duc (Bill) Le. Procurement for downhole tools, supply chain analytics in R.">
 </head>
 
 <body class="nav-fixed fullcontent quarto-light"><script id="quarto-html-before-body" type="application/javascript">
@@ -325,16 +339,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">Resume</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../notes.html"> 
-<span class="menu-text">Notes</span></a>
-  </li>  
-  <li class="nav-item">
     <a class="nav-link" href="../play.html"> 
 <span class="menu-text">Play</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../personal.html"> 
-<span class="menu-text">Off the clock</span></a>
   </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
@@ -1154,27 +1160,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scores</span>(test<span class="sc">$</span>Price, <span class="fu">predict</span>(tree_fit, test), <span class="st">"Decision tree"</span>),</span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scores</span>(test<span class="sc">$</span>Price, <span class="fu">predict</span>(rf_fit,   test), <span class="st">"Random forest"</span>))</span>
 <span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>test<span class="sc">$</span>pred_rf <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">predict</span>(rf_fit, test))</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>within10 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">abs</span>(test<span class="sc">$</span>pred_rf <span class="sc">-</span> test<span class="sc">$</span>Price) <span class="sc">/</span> test<span class="sc">$</span>Price <span class="sc">&lt;=</span> <span class="fl">0.10</span>) <span class="sc">*</span> <span class="dv">100</span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>within20 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">abs</span>(test<span class="sc">$</span>pred_rf <span class="sc">-</span> test<span class="sc">$</span>Price) <span class="sc">/</span> test<span class="sc">$</span>Price <span class="sc">&lt;=</span> <span class="fl">0.20</span>) <span class="sc">*</span> <span class="dv">100</span></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>results <span class="sc">%&gt;%</span></span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(Model,</span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">MAPE (average miss, %)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste0</span>(MAPE, <span class="st">"%"</span>),</span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">MAE (average miss)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">dollar</span>(MAE),</span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>            <span class="at">RMSE =</span> <span class="fu">dollar</span>(RMSE),</span>
-<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">R-squared</span><span class="st">`</span> <span class="ot">=</span> R2) <span class="sc">%&gt;%</span></span>
-<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"Accuracy on the 2,977 sales the models never saw"</span>, <span class="at">align =</span> <span class="st">"lrrrr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co"># The simple guess every model has to beat: the median sale price for that</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co"># type of home in that region, taken from the training sales.</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>typical <span class="ot">&lt;-</span> train <span class="sc">%&gt;%</span> <span class="fu">group_by</span>(Type, Region) <span class="sc">%&gt;%</span> <span class="fu">summarise</span>(<span class="at">g =</span> <span class="fu">median</span>(Price), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>guess   <span class="ot">&lt;-</span> test <span class="sc">%&gt;%</span> <span class="fu">left_join</span>(typical, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Type"</span>, <span class="st">"Region"</span>))</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">rbind</span>(results, <span class="fu">scores</span>(test<span class="sc">$</span>Price, <span class="fu">log</span>(guess<span class="sc">$</span>g), <span class="st">"Simple guess: type and region median"</span>))</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>test<span class="sc">$</span>pred_rf <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">predict</span>(rf_fit, test))</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>within10 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">abs</span>(test<span class="sc">$</span>pred_rf <span class="sc">-</span> test<span class="sc">$</span>Price) <span class="sc">/</span> test<span class="sc">$</span>Price <span class="sc">&lt;=</span> <span class="fl">0.10</span>) <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>within20 <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">abs</span>(test<span class="sc">$</span>pred_rf <span class="sc">-</span> test<span class="sc">$</span>Price) <span class="sc">/</span> test<span class="sc">$</span>Price <span class="sc">&lt;=</span> <span class="fl">0.20</span>) <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>results <span class="sc">%&gt;%</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(Model,</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">MAPE (average miss, %)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste0</span>(MAPE, <span class="st">"%"</span>),</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">MAE (average miss)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">dollar</span>(MAE),</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>            <span class="at">RMSE =</span> <span class="fu">dollar</span>(RMSE),</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">R-squared</span><span class="st">`</span> <span class="ot">=</span> R2) <span class="sc">%&gt;%</span></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"Accuracy on the 2,977 sales the models never saw"</span>, <span class="at">align =</span> <span class="st">"lrrrr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <caption>Accuracy on the 2,977 sales the models never saw</caption>
 <colgroup>
-<col style="width: 22%">
-<col style="width: 29%">
-<col style="width: 24%">
-<col style="width: 11%">
-<col style="width: 12%">
+<col style="width: 37%">
+<col style="width: 23%">
+<col style="width: 19%">
+<col style="width: 9%">
+<col style="width: 10%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1207,11 +1219,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: right;">$298,479</td>
 <td style="text-align: right;">0.756</td>
 </tr>
+<tr class="even">
+<td style="text-align: left;">Simple guess: type and region median</td>
+<td style="text-align: right;">30.6%</td>
+<td style="text-align: right;">$307,825</td>
+<td style="text-align: right;">$465,394</td>
+<td style="text-align: right;">0.408</td>
+</tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>The random forest wins on every measure. Its average miss is 17.8% of the sale price, against 23.9% for the regression and 26.9% for the tree. Put another way, 40% of its predictions land within 10% of the real price and 67% land within 20%.</p>
+<p>The random forest wins on every measure. Its average miss is 17.8% of the sale price, against 23.9% for the regression and 26.9% for the tree. The simple guess, the median price for that type of home in that region, misses by 30.6%, so the models earn their keep. Put another way, 40% of the forest’s predictions land within 10% of the real price and 67% land within 20%.</p>
 <div class="cell" data-renderings="[&quot;light&quot;,&quot;dark&quot;]">
 <details class="code-fold">
 <summary>Show the R code</summary>
@@ -1776,7 +1795,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       &nbsp;
     </div>
     <div class="nav-footer-right">
-<p>Rev 2026.10 · Sheet set BL-01</p>
+<p>Rev 2026.12 · Sheet set BL-01</p>
 </div>
   </div>
 </footer>

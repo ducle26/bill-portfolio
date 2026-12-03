@@ -123,9 +123,9 @@
   var STOPS = [
     { id: "hero", say: {
         any: "Hi, I'm mini Bill. Press me for a song.",
-        recruiter: "Short on time? Resume first.",
+        recruiter: "Short on time? Here's me in one screen.",
         classmate: "The R work lives in Core samples." },
-      go: { recruiter: ["Resume", "resume.html"], classmate: ["Jump there", "#samples"] } },
+      go: { recruiter: ["60-second brief", "brief.html"], classmate: ["Jump there", "#samples"] } },
     { id: "about-me", say: { any: "That's the full-size me." } },
     { id: "journey", say: { any: "Four stops so far. Press one on the map." } },
     { id: "samples", say: {
@@ -148,6 +148,7 @@
     var path = location.pathname.replace(/index\.html$/, "");
     function is(name) { return path.slice(-name.length) === name; }
     if (is("resume.html")) return ["Need a copy? The PDF button is up top."];
+    if (is("brief.html")) return ["That's the short version. The full site goes deeper.", ["Surface", "index.html"]];
     if (is("play.html")) return ["Press Start. I'll take the driller's seat."];
     if (is("about.html")) return ["The longer story, in my own words."];
     if (is("projects/")) return ["Four cores. Each has something to try."];

@@ -82,6 +82,20 @@ ul.task-list li input[type="checkbox"] {
 
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="styles/site.css">
+<meta property="og:title" content="Drill log · Duc (Bill) Le">
+<meta property="og:description" content="Supply chain and procurement for downhole tools. Analytics work in R.">
+<meta property="og:image" content="https://ducle26.github.io/bill-portfolio/assets/img/share-card.png">
+<meta property="og:site_name" content="Duc (Bill) Le">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:alt" content="Duc (Bill) Le. Procurement for downhole tools, supply chain analytics in R.">
+<meta name="twitter:title" content="Drill log · Duc (Bill) Le">
+<meta name="twitter:description" content="Supply chain and procurement for downhole tools. Analytics work in R.">
+<meta name="twitter:image" content="https://ducle26.github.io/bill-portfolio/assets/img/share-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image-height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image:alt" content="Duc (Bill) Le. Procurement for downhole tools, supply chain analytics in R.">
 </head>
 
 <body class="nav-fixed fullcontent quarto-light"><script id="quarto-html-before-body" type="application/javascript">
@@ -289,16 +303,8 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Resume</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./notes.html"> 
-<span class="menu-text">Notes</span></a>
-  </li>  
-  <li class="nav-item">
     <a class="nav-link" href="./play.html"> 
 <span class="menu-text">Play</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./personal.html"> 
-<span class="menu-text">Off the clock</span></a>
   </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
@@ -343,8 +349,8 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div id="sheet-meta" data-sheet="08" data-title="Drill log" data-top="5000" data-bottom="5200" data-log="off" hidden=""></div>
-<span class="label">Sheet 08 · Below TD</span>
+<div id="sheet-meta" data-sheet="06" data-title="Drill log" data-top="5000" data-bottom="5200" data-log="off" hidden=""></div>
+<span class="label">Sheet 06 · Below TD</span>
 <p class="lede muted" style="font-size:1.1rem;max-width:680px;margin-top:0.75rem">You made it past total depth. This page is for people who like to see how things are built.</p>
 
 <h2>How this site is built</h2>
@@ -356,82 +362,86 @@ ul.task-list li input[type="checkbox"] {
 <td>R and Quarto in RStudio, hosted on GitHub Pages. The case studies are R Markdown files rendered straight into the site.</td>
 </tr>
 <tr class="even">
+<th data-quarto-table-cell-role="th">Help</th>
+<td>I built this site with help from Claude, an AI assistant, which wrote much of the code and helped draft the pages. I picked the questions and the data, made the calls on what to keep, and edited the words. Each case study checks its own numbers before the page builds, so the text can't drift from the R output.</td>
+</tr>
+<tr class="odd">
 <th data-quarto-table-cell-role="th">The idea</th>
 <td>The site is drawn like an engineering drawing of a well. You don't scroll down a page so much as drill down through it.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <th data-quarto-table-cell-role="th">Depth gauge</th>
 <td>The ruler on the left counts feet as you scroll. Each page covers its own depth range.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <th data-quarto-table-cell-role="th">Title block</th>
 <td>The box in the corner, like the one on every engineering drawing: name, sheet, depth, revision. Press it to shrink it.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <th data-quarto-table-cell-role="th">Lithology column</th>
 <td>The striped strip next to the well on the home page. On a real mud log it shows the rock type at each depth: dots for sandstone, lines for shale, bricks for limestone.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <th data-quarto-table-cell-role="th">Mud pulse</th>
 <td>The orange dash that travels down the well. MWD tools send data to the surface as pressure pulses in the drilling mud. The row of dots at the top of each new page is the same idea.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <th data-quarto-table-cell-role="th">Color rule</th>
 <td>Ink on drafting paper, and in dark mode, white lines on blueprint blue. Safety orange marks only things you can press.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <th data-quarto-table-cell-role="th">Type</th>
 <td>Space Grotesk for headings, Be Vietnam Pro for body text (made by Vietnamese designers, so every accent mark sits right), Space Mono for labels.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <th data-quarto-table-cell-role="th">Live well view</th>
 <td>On the home page, the cross-section on the right drills as you scroll, and you can drag the bit to scroll the page. The orange dots running up the pipe are mud pulses. Casing is set above each section you pass, and the rig's block cycles once for every 90 ft stand of pipe. The well kicks off at 3,000 ft and builds angle toward the target, like a real directional well.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <th data-quarto-table-cell-role="th">Sidetracks</th>
 <td>Four branches leave the main well, one for each project. A branch turns orange once you've read that project.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <th data-quarto-table-cell-role="th">Log curve</th>
 <td>The curve on the right edge of the well view is a log of the page itself: it swings wider where a section holds more text and pictures.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <th data-quarto-table-cell-role="th">The plant</th>
 <td>When the bit reaches the target, the well comes on production. Oil flows to the separator, the tanks fill, and the flare lights. The sky over the rig follows your local time.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <th data-quarto-table-cell-role="th">ROP</th>
 <td>Rate of penetration, shown in the title block and the live view. Here it's how fast you scroll, in feet per second. A real rig in hard rock might make 50 to 100 feet in an hour, so you're doing fine.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <th data-quarto-table-cell-role="th">Sheet log</th>
 <td>The title block counts the pages you've seen. Log all of them and this page opens on its own.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <th data-quarto-table-cell-role="th">Toolkit</th>
 <td>Drawn as a bottom-hole assembly: the string of tools right above the bit. Skills without proof yet are listed as parts on order.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <th data-quarto-table-cell-role="th">Record player</th>
 <td>The turntable in the corner runs the music. Press it to play or pause, and press the dots to change track or flip the record. The B-side is Bill's own favorites, played by YouTube's player.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <th data-quarto-table-cell-role="th">Music credits</th>
 <td id="music-credits">The A-side is made live in your browser with the Web Audio API, so there's nothing to license.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <th data-quarto-table-cell-role="th">The game</th>
 <td>Everyone drills the same well each day, because the layout is built from the date. The lateral at the end is a small version of geosteering: keeping the bit inside a thin layer of good rock.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <th data-quarto-table-cell-role="th">Journey map</th>
 <td>The route on the home page draws itself when you reach it. Press a stop to light up that part of the timeline.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <th data-quarto-table-cell-role="th">Career log</th>
 <td>On the resume, the same history is drawn as a strip log, the way a well log shows what's at each depth. Press a bar to jump to the entry.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <th data-quarto-table-cell-role="th">Headshot</th>
 <td>Printed in ink in light mode and as a cyanotype in dark mode, which is how real blueprints were made. Hover to see it in color.</td>
 </tr>
@@ -891,7 +901,7 @@ ul.task-list li input[type="checkbox"] {
       &nbsp;
     </div>
     <div class="nav-footer-right">
-<p>Rev 2026.10 · Sheet set BL-01</p>
+<p>Rev 2026.12 · Sheet set BL-01</p>
 </div>
   </div>
 </footer>

@@ -25,4 +25,50 @@ pagetitle: "Core samples · Duc (Bill) Le"
     <div><span class="label">CS-04 · 3,350 ft</span><h3>Melbourne housing</h3><p>What drives house prices across Melbourne's suburbs, and can a model back up an agent's price guide?</p><span class="status">Logged · Sep 2026</span></div>
   </a>
 </div>
+
+<!-- Model against simple guess. Numbers come from each case study's results;
+     update a row here if that page's numbers change. -->
+<section class="vs" aria-labelledby="vs-title">
+  <span class="label label-orange">Pressure test</span>
+  <h2 id="vs-title">Every model had to beat a simple guess</h2>
+  <p class="muted" style="max-width:680px">Before I trust a model, it has to do better than the plain answer anyone could give without one. Three did. In Texas, the guess won.</p>
+  <div class="vs-rows">
+    <a class="vs-row" href="rig-count.html">
+      <span class="vs-name"><span class="label">CS-01</span>Rig count</span>
+      <span class="vs-measure mono">Typical miss, 3 months ahead · lower is better</span>
+      <span class="vs-bars">
+        <span class="vs-bar"><i style="width:62%" class="vs-m"></i><b>ARIMA 3.5%</b></span>
+        <span class="vs-bar"><i style="width:100%" class="vs-g"></i><b>No change 5.6%</b></span>
+      </span>
+      <span class="vs-verdict mono">Model wins</span>
+    </a>
+    <a class="vs-row" href="late-delivery.html">
+      <span class="vs-name"><span class="label">CS-02</span>Late delivery</span>
+      <span class="vs-measure mono">Late shipments found in a 20% review · higher is better</span>
+      <span class="vs-bars">
+        <span class="vs-bar"><i style="width:100%" class="vs-m"></i><b>Random forest 51.8%</b></span>
+        <span class="vs-bar"><i style="width:39%" class="vs-g"></i><b>Random pick 20%</b></span>
+      </span>
+      <span class="vs-verdict mono">Model wins</span>
+    </a>
+    <a class="vs-row" href="tx-turnout.html">
+      <span class="vs-name"><span class="label">CS-03</span>Texas turnout</span>
+      <span class="vs-measure mono">Counties called right in 2026 · higher is better</span>
+      <span class="vs-bars">
+        <span class="vs-bar"><i style="width:92%" class="vs-m"></i><b>Decision tree 77.2%</b></span>
+        <span class="vs-bar"><i style="width:100%" class="vs-g"></i><b>Same as 2022 83.5%</b></span>
+      </span>
+      <span class="vs-verdict mono vs-lost">Guess wins</span>
+    </a>
+    <a class="vs-row" href="melbourne-housing.html">
+      <span class="vs-name"><span class="label">CS-04</span>Melbourne housing</span>
+      <span class="vs-measure mono">Average miss on sale price · lower is better</span>
+      <span class="vs-bars">
+        <span class="vs-bar"><i style="width:58%" class="vs-m"></i><b>Random forest 17.8%</b></span>
+        <span class="vs-bar"><i style="width:100%" class="vs-g"></i><b>Type and region median 30.6%</b></span>
+      </span>
+      <span class="vs-verdict mono">Model wins</span>
+    </a>
+  </div>
+</section>
 ```
