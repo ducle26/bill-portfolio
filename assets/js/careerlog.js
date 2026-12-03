@@ -11,10 +11,10 @@
 
   var TRACKS = [
     { name: "Work", fill: "url(#cl-diag)", bars: [
-      { label: "State of Oregon", s: "2023-06", e: "2023-10", tip: "State of Oregon, Dept. of Administrative Services · Procurement and Contract Assistant · June to Sept 2023", target: "role-oregon" },
+      { label: "State of Oregon", short: "State of OR", side: "left", s: "2023-06", e: "2023-10", tip: "State of Oregon, Dept. of Administrative Services · Procurement and Contract Assistant · June to Sept 2023", target: "role-oregon" },
       { label: "Oregon State", s: "2023-11", e: "2024-07", tip: "Oregon State University · Financial Strategic Services Assistant · Nov 2023 to June 2024", target: "role-osu" },
       { label: "Oliden Technology", s: "2024-09", e: "2025-07", tip: "Oliden Technology · Procurement Specialist · Sept 2024 to June 2025", target: "role-oliden-1" },
-      { label: "Oliden", s: "2026-06", e: "2026-09", tip: "Oliden Technology · Procurement Specialist · June to Aug 2026", target: "role-oliden-2" }
+      { label: "Oliden", short: "Oliden · summer", side: "right", s: "2026-06", e: "2026-09", tip: "Oliden Technology · Procurement Specialist · June to Aug 2026", target: "role-oliden-2" }
     ] },
     { name: "School", fill: "url(#cl-dots)", bars: [
       { label: "Oregon State · BS", s: "2023-01", e: "2024-07", open: true, tip: "Oregon State University · BS, Supply Chain and Logistics Management · finished June 2024", target: "edu-osu" },
@@ -56,7 +56,8 @@
   }
 
   var tip = document.createElement("div");
-  tip.className = "clog-tip"; tip.textContent = "Press a bar to jump to that entry.";
+  tip.className = "clog-tip";
+  tip.textContent = window.matchMedia("(max-width: 767.98px)").matches ? "Swipe the log sideways. Press a bar to jump to that entry." : "Press a bar to jump to that entry.";
   function show(t) { tip.textContent = t; }
   function jump(id) {
     var node = document.getElementById(id); if (!node) return;
@@ -75,6 +76,11 @@
       mk("rect", { x: x0, y: y0 + 8, width: Math.max(6, x1 - x0), height: ROW - 16, fill: tr.fill }, g);
       if (b.open) mk("path", { d: "M" + x0 + " " + (y0 + 8) + " l5 6.5 l-5 6.5 l5 6.5 l-5 6.5", style: "fill:none;stroke:var(--paper);stroke-width:3" }, g);
       var room = x1 - x0 - 10, label = b.label;
+      // A bar too short for its name gets a short name beside it, where there is room
+      if (label.length * 6.4 > room && b.side) {
+        var sx = b.side === "left" ? x0 - 5 : x1 + 5;
+        mk("text", { x: sx, y: y0 + ROW / 2 + 4, "text-anchor": b.side === "left" ? "end" : "start" }, g, b.short);
+      }
       if (label.length * 6.4 <= room) {
         var t = mk("text", { x: x0 + 6, y: y0 + ROW / 2 + 4 }, g, label);
         var bb = { w: label.length * 6.4 + 6 };

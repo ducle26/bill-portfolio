@@ -111,6 +111,7 @@ a:hover { color: var(--orange-ink); }
 .title-block-fixed .tb-depth { color: var(--orange-ink); }
 .title-block-fixed.small > div:not(.tb-name):not(.tb-k-depth):not(.tb-depth) { display: none; }
 .title-block-fixed.small > .tb-k-depth, .title-block-fixed.small > .tb-depth { border-bottom: 0; }
+.title-block-fixed.small { min-width: 0; }
 @media (max-width: 767.98px) { .title-block-fixed { right: 8px; bottom: 8px; min-width: 0; } }
 @media print { .title-block-fixed, .depth-gauge, .pulse-bar { display: none !important; } }
 
@@ -1127,3 +1128,83 @@ body.quarto-dark .tx { --tq0: #2F5C99; --tq1: #5B8FCF; --tq2: #A5CDF7; --tq3: #F
 .mm-station .st-lever { transform-origin: 12px 26px; transform: rotate(-14deg); transition: transform 130ms ease; }
 .mm-station.hold .st-lever { transform: rotate(12deg); }
 @media (max-width: 767.98px) { .mm-station { width: 35px; right: 8px; } }
+
+/* =========================================================
+   Phones and tablets (below 1200px): one bar along the bottom
+   The record player, mini Bill, and the depth tab (or the live
+   well card on the home page) sit in a single strip, so nothing
+   floats over the text. The page gets room at the end for it.
+   ========================================================= */
+@media (max-width: 1199.98px) {
+  body::after {
+    content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; pointer-events: none;
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+    background: var(--paper); border-top: 1px solid var(--ink);
+  }
+  body { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  body.home .nav-footer { padding-bottom: 0; }
+
+  /* Record player: a small deck at the left end of the bar */
+  .record-player { left: 10px; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); width: 44px; }
+  .rp-deck { width: 44px; height: 44px; filter: none; }
+  .rp-deck:hover { transform: none; }
+  .rp-more { top: 8px; right: auto; left: 52px; width: 36px; height: 28px; border-radius: 14px; padding: 0 0 4px; }
+  .rp-now { display: none; }
+  .rp-panel { left: -2px; bottom: 54px; width: min(340px, calc(100vw - 16px)); }
+  .toasts { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Depth tab at the right end of the bar */
+  .title-block-fixed { right: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); min-width: 0; z-index: 1160; grid-template-columns: auto; }
+  .title-block-fixed > div:not(.tb-depth) { display: none !important; }
+  .title-block-fixed .tb-depth { border: 0 !important; padding: 6px 10px; font-size: 0.72rem; }
+
+  /* Home: the live well card becomes a button in the bar; press it to open the full view */
+  .drill-view:not(.open) {
+    right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; height: 40px;
+    flex-direction: row; align-items: center; gap: 8px; padding: 0 12px; box-shadow: none;
+  }
+  .drill-view:not(.open)::before { content: "Live well"; font-family: "Space Mono", monospace; font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+  .drill-view:not(.open) .dv-canvas, .drill-view:not(.open) .dv-toggle { display: none; }
+  .drill-view:not(.open) .dv-box { display: flex; align-items: center; }
+  .drill-view:not(.open) .dv-readout { margin: 0; padding: 0; border: 0; font-size: 0.72rem; }
+
+  /* Mini Bill rides in the bar, next to the music button */
+  .mm { width: 36px; }
+  .mm-bubble { max-width: min(240px, calc(100vw - 24px)); font-size: 0.72rem; }
+}
+/* Sideways phones: same bar, a little shorter */
+@media (max-width: 1199.98px) and (max-height: 520px) {
+  .drill-view:not(.open) { right: 10px; bottom: 8px; width: auto; height: 40px; }
+}
+
+/* =========================================================
+   Touch sizes: anything you press is at least about 40px tall
+   ========================================================= */
+@media (pointer: coarse), (max-width: 767.98px) {
+  .navbar-toggler { min-width: 44px; min-height: 44px; }
+  .quarto-navbar-tools a, .quarto-navbar-tools button, #quarto-search .aa-DetachedSearchButton { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  .mm-x { width: 36px; height: 36px; top: -4px; right: -4px; }
+  .cs-sec details.code-fold > summary, .cs-sec details > summary { min-height: 40px; display: flex; align-items: center; }
+  #jmap-legend button, #jmap-replay { min-height: 40px; }
+  a[data-open-picker] { display: inline-block; padding: 10px 0; }
+  .tx-seg button { min-height: 40px; }
+  input[type="range"] { min-height: 32px; }
+  .nav-footer p, .nav-footer .nav-footer-left, .nav-footer .nav-footer-right { font-size: 0.72rem; }
+}
+
+/* =========================================================
+   Charts on phones: fit the screen; press one to see it full size
+   (assets/js/casestudy.js opens the viewer)
+   ========================================================= */
+@media (max-width: 575.98px) {
+  .cs-sec .cell figure.figure > p { overflow-x: visible; }
+  .cs-sec .cell figure.figure img { min-width: 0; cursor: zoom-in; }
+  .cs-sec .cell figure.figure figcaption::after { content: " Press the chart to see it full size."; }
+}
+.zoom-view { position: fixed; inset: 0; z-index: 4000; background: var(--paper); display: flex; flex-direction: column; }
+.zoom-view[hidden] { display: none; }
+.zoom-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--ink); font-family: "Space Mono", monospace; font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+.zoom-bar button { min-width: 44px; min-height: 44px; font-size: 1.3rem; line-height: 1; background: none; border: 1px solid var(--ink); color: var(--ink); border-radius: 2px; }
+.zoom-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; align-items: center; padding: 12px; }
+.zoom-body img { display: block; width: 760px; max-width: none; height: auto; margin: auto; }
+@media (orientation: landscape) { .zoom-body img { width: max(760px, calc(100vw - 24px)); } }

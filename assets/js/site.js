@@ -109,7 +109,7 @@
       '<div title="Rate of penetration: how fast you are scrolling">ROP</div><div class="tb-rop">0 ft/s</div>' +
       '<div title="Pages you have seen">Logged</div><div class="tb-log">' + Math.min(logged.length, LOG_TOTAL) + " / " + LOG_TOTAL + "</div>" +
       "<div>Rev</div><div>2026.12</div>";
-    var small = store.get("bl-tb") === "small";
+    var small = store.get("bl-tb") !== "big"; // starts as a small tab; a press opens the full block
     if (small) tb.classList.add("small");
     function toggleTb() { tb.classList.toggle("small"); store.set("bl-tb", tb.classList.contains("small") ? "small" : "big"); }
     tb.addEventListener("click", toggleTb);

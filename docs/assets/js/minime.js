@@ -207,8 +207,13 @@
     }
     return { x: px, y: py, labels: [kick, s.el.querySelector(".depth")] };
   }
+  var barMq = window.matchMedia("(max-width: 1199.98px)");   // phones and tablets: he rides in the bottom bar
   function perchPoint() {
     var r = player.querySelector(".rp-deck").getBoundingClientRect();
+    if (barMq.matches) {
+      var more = player.querySelector(".rp-more").getBoundingClientRect(), sz = size();
+      return { x: more.right + 12 + sz.w / 2, y: r.bottom + 2 };
+    }
     return { x: r.left + r.width * 0.36, y: r.top + r.height * 0.045 };
   }
   function onScreen(p) {
@@ -502,7 +507,8 @@
     setTimeout(function () {
       state.ready = true; update(true);
       if (!reduceMotion) { svg.classList.add("wave"); setTimeout(function () { svg.classList.remove("wave"); }, 1500); }
-      var line = !home && !quiet && pageLine();
+      // On a phone the page's opening line would sit on the text, so he waits to be pressed
+      var line = !home && !quiet && !window.matchMedia("(max-width: 767.98px)").matches && pageLine();
       if (line) showBubble(line[0], line[1] || null, 6500);
     }, 700);
   })();

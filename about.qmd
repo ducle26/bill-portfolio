@@ -34,7 +34,7 @@ pagetitle: "About · Duc (Bill) Le"
   <tr><th>Studying</th><td>MS, Supply Chain Management, University of Houston (Aug 2025 to May 2027)<br>BS, Supply Chain and Logistics Management, Oregon State University (2024)</td></tr>
   <tr><th>Route</th><td>Vietnam · Florida (high school at Windermere Preparatory School, 2018 to 2020) · Oregon · Houston</td></tr>
   <tr><th>Business interests</th><td>Supply chains for downhole and oilfield manufacturing · supplier quality and lead times · planning for long-lead parts</td></tr>
-  <tr><th>Analytics</th><td>R (tidyverse, ggplot2, forecast, rpart, randomForest) · Excel modeling (Solver, @Risk, Monte Carlo simulation) · Power BI · Tableau · Python · JASP</td></tr>
+  <tr><th>Analytics</th><td>R (tidyverse, ggplot2, forecast, rpart, randomForest) · Excel modeling (Solver, @Risk, Monte Carlo simulation) · Power BI · Tableau · JASP · some Python</td></tr>
   <tr><th>Systems</th><td>SAP Business One · SAP Concur · Power Automate · SharePoint</td></tr>
   <tr><th>Certificates</th><td>ASCM Supply Chain Procurement (2023) · ASCM Supply Chain Planning (2024) · AI for Supply Chains and Logistics (2026)</td></tr>
   <tr><th>Languages</th><td>English · Vietnamese</td></tr>

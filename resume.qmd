@@ -91,7 +91,7 @@ pagetitle: "Resume · Duc (Bill) Le"
   <span class="label">Skills and certificates</span>
   <table class="spec">
     <tr><th>Supply chain</th><td>Procurement and sourcing, supplier evaluation, negotiation, PO lifecycle management, inventory optimization, data analysis and reporting</td></tr>
-    <tr><th>Tools</th><td>SAP Business One, SAP Concur, Excel (Solver, @Risk), R, Python, Power BI, Tableau, MS Office</td></tr>
+    <tr><th>Tools</th><td>SAP Business One, SAP Concur, Excel (Solver, @Risk), R, Power BI, Tableau, MS Office, basic Python</td></tr>
     <tr><th>Certificates</th><td>ASCM Supply Chain Procurement (2023), ASCM Supply Chain Planning (2024), AI for Supply Chains and Logistics (2026)</td></tr>
     <tr><th>Languages</th><td>English, Vietnamese</td></tr>
   </table>
