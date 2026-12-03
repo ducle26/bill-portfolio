@@ -958,6 +958,101 @@ body.quarto-dark .rf { --rf-mark: #7DB8F5; }
 }
 @media print { .rf-presets, .rf-controls, .rf-reveal { display: none; } }
 
+/* ---- CS-02 triage game: "Beat the forest" (assets/js/triage.js) ---- */
+.tg { margin: 1rem 0 0.9rem; }
+.tg-head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--ink); }
+.tg-head > div { padding: 0.5rem 0.8rem; border-right: 1px solid var(--grid-strong); }
+.tg-head > div:last-child { border-right: 0; }
+.tg-head output { display: block; font-family: "Space Grotesk", sans-serif; font-size: 1.35rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.tg-hint { margin: 0.7rem 0 0.5rem; font-size: 0.74rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-2); min-height: 1.3em; }
+.tg-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.tg-grid li { margin: 0; display: flex; }
+.tg-card {
+  position: relative; width: 100%; display: flex; flex-direction: column; gap: 0.2rem; text-align: left;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--grid-strong); border-radius: 2px;
+  padding: 0.5rem 0.55rem 0.55rem; min-height: 132px; cursor: pointer; font-size: 0.82rem; line-height: 1.3;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+.tg-card:hover:not(:disabled) { border-color: var(--orange); transform: translateY(-1px); }
+.tg-card.is-picked { border: 2px solid var(--orange); padding: calc(0.5rem - 1px) calc(0.55rem - 1px) calc(0.55rem - 1px); background: var(--shade); }
+.tg-card:disabled { cursor: default; }
+.tg-no { font-size: 0.66rem; color: var(--ink-3); letter-spacing: 0.05em; }
+.tg-route { font-family: "Space Grotesk", sans-serif; font-weight: 500; }
+.tg-facts { font-size: 0.68rem; color: var(--ink-2); letter-spacing: 0.02em; }
+.tg-out { margin-top: auto; padding-top: 0.3rem; font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; min-height: 1.4em; }
+.tg-card.is-late .tg-out { color: var(--orange-ink); font-weight: 700; }
+.tg-card.is-shown:not(.is-late) { opacity: 0.62; }
+.tg-card.is-shown.is-picked, .tg-card.is-shown.is-rf { opacity: 1; }
+.tg-card.is-late { box-shadow: inset 4px 0 0 var(--orange); }
+.tg-card.is-rf::after { content: "Forest"; position: absolute; top: -9px; right: 6px; padding: 0 5px; font-family: "Space Mono", monospace; font-size: 0.6rem; letter-spacing: 0.05em; text-transform: uppercase; background: var(--paper); color: var(--ink); border: 1px dashed var(--ink); border-radius: 2px; }
+.tg-card.is-rf { outline: 1px dashed var(--ink); outline-offset: 3px; }
+.tg-risk { display: block; height: 4px; background: var(--grid); visibility: hidden; }
+.tg-card.is-shown .tg-risk { visibility: visible; }
+.tg-risk i { display: block; height: 100%; width: 0; background: var(--ink-2); transition: width 500ms ease-out; }
+.tg-actions { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin-top: 14px; }
+.tg-actions .bp-btn:disabled { background: transparent; border-color: var(--grid-strong); color: var(--ink-3); cursor: default; transform: none; }
+.tg-actions p { flex-basis: 100%; margin: 0.1rem 0 0; min-height: 1.6em; font-size: 0.95rem; font-weight: 500; }
+@media (max-width: 767.98px) {
+  .tg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tg-head { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tg-head > div:nth-child(2) { border-right: 0; }
+  .tg-head > div:nth-child(-n+2) { border-bottom: 1px solid var(--grid-strong); }
+  .tg-card { min-height: 118px; }
+}
+@media (prefers-reduced-motion: reduce) { .tg-card, .tg-risk i { transition: none; } }
+@media print { .tg { display: none; } }
+
+/* ---- CS-03 county map (assets/js/txmap.js) ---- */
+.tx { margin: 1rem 0 0.9rem;
+  --tq0: #C5D5EA; --tq1: #8FAED6; --tq2: #3F6FB0; --tq3: #13233A;
+  --tg0: #2B5FA8; --tg1: #B5832A; --tg2: #0E9F97; }
+body.quarto-dark .tx { --tq0: #2F5C99; --tq1: #5B8FCF; --tq2: #A5CDF7; --tq3: #FFFFFF;
+  --tg0: #7DB8F5; --tg1: #D9A441; --tg2: #2FBF9F; }
+.tx-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; margin-bottom: 10px; }
+.tx-seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 2px; }
+.tx-seg button { font-family: "Space Mono", monospace; font-size: 0.7rem; letter-spacing: 0.03em; text-transform: uppercase; background: transparent; color: var(--ink); border: 0; border-right: 1px solid var(--grid-strong); padding: 0.3rem 0.7rem; min-height: 34px; cursor: pointer; }
+.tx-seg button:last-child { border-right: 0; }
+.tx-seg button:hover { color: var(--orange-ink); }
+.tx-seg button[aria-pressed="true"] { background: var(--orange); color: var(--on-orange); }
+.tx-find { display: flex; flex-direction: column; gap: 2px; margin: 0 0 0 auto; }
+.tx-find input { font-family: "Space Mono", monospace; font-size: 0.8rem; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 2px; padding: 0.3rem 0.5rem; min-height: 34px; width: 170px; }
+.tx-body { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.tx-fig { margin: 0; border: 1px solid var(--grid-strong); background: var(--paper); padding: 0.5rem; }
+.tx-fig svg { display: block; width: 100%; height: auto; }
+.tx-c { stroke: var(--paper); stroke-width: 0.6; cursor: pointer; transition: fill 250ms ease; }
+.tx-c:hover { stroke: var(--orange); stroke-width: 1.6; }
+.tx-sel { fill: none; stroke: var(--orange); stroke-width: 2.4; pointer-events: none; }
+.tx-q0 { fill: var(--tq0); } .tx-q1 { fill: var(--tq1); } .tx-q2 { fill: var(--tq2); } .tx-q3 { fill: var(--tq3); }
+.tx-g0 { fill: var(--tg0); background: var(--tg0); } .tx-g1 { fill: var(--tg1); background: var(--tg1); } .tx-g2 { fill: var(--tg2); background: var(--tg2); }
+.tx-right-hi { fill: var(--tq2); } .tx-right-lo { fill: var(--tq0); } .tx-wrong { fill: var(--orange); } .tx-na { fill: var(--grid-strong); }
+.tx-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-family: "Space Mono", monospace; font-size: 0.68rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-2); }
+.tx-k { display: inline-flex; align-items: center; gap: 5px; }
+.tx-k i { width: 12px; height: 12px; display: inline-block; }
+.tx-k i.tx-q0 { background: var(--tq0); } .tx-k i.tx-q1 { background: var(--tq1); } .tx-k i.tx-q2 { background: var(--tq2); } .tx-k i.tx-q3 { background: var(--tq3); }
+.tx-k i.tx-right-hi { background: var(--tq2); } .tx-k i.tx-right-lo { background: var(--tq0); } .tx-k i.tx-wrong { background: var(--orange); } .tx-k i.tx-na { background: var(--grid-strong); }
+.tx-k-note { margin-left: auto; color: var(--ink-3); }
+.tx-card { border: 1px solid var(--ink); padding: 0.7rem 0.85rem; min-height: 200px; font-size: 0.88rem; }
+.tx-card h4 { margin: 0.1rem 0 0.2rem; font-size: 1.35rem; }
+.tx-grp { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 0.6rem; }
+.tx-grp i { width: 10px; height: 10px; display: inline-block; }
+.tx-tab { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 0.6rem; }
+.tx-tab th, .tx-tab td { padding: 0.2rem 0.35rem; border-bottom: 1px solid var(--grid-strong); text-align: right; font-size: 0.82rem; }
+.tx-tab thead th { font-family: "Space Mono", monospace; font-size: 0.62rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; }
+.tx-tab tbody th { text-align: left; font-weight: 500; }
+.tx-tab tr.on { background: var(--shade); }
+.tx-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 0 0 0.6rem; }
+.tx-facts dt { display: block; margin: 0; }
+.tx-facts dd { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.tx-call { margin: 0; padding-top: 0.5rem; border-top: 1px solid var(--grid-strong); line-height: 1.45; }
+.tx-call .label { display: block; margin-bottom: 0.15rem; }
+@media (max-width: 767.98px) {
+  .tx-body { grid-template-columns: 1fr; }
+  .tx-find { margin-left: 0; }
+  .tx-find input { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .tx-c { transition: none; } }
+@media print { .tx-bar { display: none; } }
+
 /* =========================================================
    Mini Bill: the guide who hops between sections (assets/js/minime.js)
    ========================================================= */

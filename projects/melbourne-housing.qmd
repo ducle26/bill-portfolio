@@ -680,7 +680,7 @@ Data: Becker, D. (2018). *Melbourne Housing Snapshot*, scraped by T. Pino from D
 :::::
 
 ```{=html}
-<nav class="sample-nav"><a href="ofs-financials.html">← CS-03 · Oilfield services health check</a><a href="../play.html">Bottom of the well →</a></nav>
+<nav class="sample-nav"><a href="tx-turnout.html">← CS-03 · Who shows up in Texas</a><a href="../play.html">Bottom of the well →</a></nav>
 <script src="../assets/js/casestudy.js"></script>
 <script src="../assets/js/priceguide.js"></script>
 ```

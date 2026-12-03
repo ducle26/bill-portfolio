@@ -34,7 +34,7 @@
   var LATERALS = [
     { code: "CS-01", depth: 2620, key: "04:CS-01", href: "projects/rig-count.html" },
     { code: "CS-02", depth: 2860, key: "04:CS-02", href: "projects/late-delivery.html" },
-    { code: "CS-03", depth: 3100, key: "04:CS-03", href: "projects/ofs-financials.html" },
+    { code: "CS-03", depth: 3100, key: "04:CS-03", href: "projects/tx-turnout.html" },
     { code: "CS-04", depth: 3340, key: "04:CS-04", href: "projects/melbourne-housing.html" }
   ];
   var CASING = [500, 1200, 2400, 3600];

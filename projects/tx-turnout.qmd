@@ -1,0 +1,494 @@
+---
+title: "Who shows up in Texas"
+pagetitle: "CS-03 Who shows up in Texas · Duc (Bill) Le"
+description-meta: "Turnout in all 254 Texas counties across three midterms, 2018 to 2026. K-means groups the counties, a decision tree tries to call 2026, and last time's turnout turns out to be the best guide."
+code-fold: true
+code-summary: "Show the R code"
+fig-width: 8
+fig-height: 4.4
+execute:
+  warning: false
+  message: false
+---
+
+```{=html}
+<div id="sheet-meta" data-sheet="04" data-title="CS-03" data-top="3100" data-bottom="3350" hidden></div>
+<span class="label">Core sample CS-03 · 3,100 to 3,350 ft</span>
+<p class="lede muted" style="font-size:1.15rem;margin-top:0.75rem">Texas has 254 counties, and a handful hold most of the voters. Which counties turn out, and does last time predict next time?</p>
+<div class="sample-head">
+  <div><span class="label">Method</span><div class="v">Clustering (k-means) and classification (decision tree)</div></div>
+  <div><span class="label">Data</span><div class="v">Texas Secretary of State county results, 2018, 2022, 2026; Census ACS 2020 to 2024</div></div>
+  <div><span class="label">R packages</span><div class="v">dplyr, rpart, jsonlite, ggplot2</div></div>
+  <div><span class="label">Status</span><div class="v"><span class="status">Logged · Nov 2026</span></div></div>
+</div>
+<div class="cs-tools"><button type="button" class="bp-btn-ghost" id="code-toggle" aria-pressed="false">Show all code</button><a class="bp-btn-ghost" href="#try-it">Skip to the county map ↓</a></div>
+```
+
+```{r setup}
+#| include: false
+library(dplyr)
+library(tidyr)
+library(readr)
+library(stringr)
+library(ggplot2)
+library(scales)
+library(knitr)
+library(rpart)
+library(jsonlite)
+
+source("_blueprint.R")
+bp_device()
+
+raw <- "data/tx/"
+key <- function(x) str_replace_all(toupper(x), "[^A-Z]", "")   # "DeWitt" -> "DEWITT"
+pct <- function(x, d = 0) paste0(format(round(x, d), nsmall = d), "%")
+```
+
+::::: {.cs-sec}
+:::: {.num}
+01
+::::
+:::: {}
+## Project overview
+
+Turnout isn't spread evenly across Texas. Ten counties cast well over half the votes, while the smallest half of the counties cover most of the land and cast a few percent. I grouped the counties by four census facts, then asked whether those facts can call which counties turn out above the middle county.
+
+Age does most of the work, and college degrees do the rest. A two-question rule on those two facts called 2026 right for three counties in four. But the plainest guess did better: a county that turned out well in 2022 mostly did again in 2026.
+
+So for anyone planning around turnout, the county's own track record comes first. The census facts explain why the record looks the way it does.
+::::
+:::::
+
+::::: {.cs-sec}
+:::: {.num}
+02
+::::
+:::: {}
+## Problem statement
+
+County election offices plan ahead: how many polling places to open, how many workers to hire, how many ballots to print. It is a capacity problem like any other, and it hinges on one number they can't know in advance, which is how many people will show up.
+
+Texas makes a good test. It has 254 counties, from Harris with millions of residents to Loving with a few dozen, and the state publishes registration and results for every county. I used the last three midterms, 2018, 2022 and 2026, so each county has a short track record.
+
+The question: **which kinds of counties turn out more, and how well can census facts, or a county's own history, call which counties will turn out above the middle?**
+
+This is about who votes, not how. The page leaves out who won and which way any county leaned.
+::::
+:::::
+
+::::: {.cs-sec}
+:::: {.num}
+03
+::::
+:::: {}
+## Approach
+
+### Step 1 · Join three elections and the census, county by county
+
+```{r load}
+# County ID numbers (FIPS), names and land area, from the Census map file
+geo  <- fromJSON(paste0(raw, "tx_counties_geo.json"), simplifyVector = FALSE)
+fips <- bind_rows(lapply(geo$features, function(f)
+  tibble(fips = f$id, name = f$properties$NAME, sqmi = f$properties$CENSUSAREA))) %>%
+  mutate(k = key(name))
+
+# 2018 governor votes come from OpenElections, built from the state's returns
+oe  <- read_csv(paste0(raw, "openelections_2018_general_county.csv"), show_col_types = FALSE)
+g18 <- oe %>% filter(office == "Governor", candidate == "Total") %>%
+  group_by(county) %>% summarise(gov_total = sum(votes), .groups = "drop")
+
+# The 2018 file swaps Ellis and El Paso. Before the fix, Ellis showed 185% turnout.
+swap <- match(c("ELLIS", "EL PASO"), g18$county)
+g18$gov_total[swap] <- g18$gov_total[rev(swap)]
+
+y18 <- read_csv(paste0(raw, "sos_registration_nov2018.csv"), show_col_types = FALSE) %>%
+  left_join(g18, by = "county") %>% mutate(year = 2018)
+y22 <- read_csv(paste0(raw, "sos_enr_2022_general_county.csv"), show_col_types = FALSE) %>%
+  select(county, rv, gov_total) %>% mutate(year = 2022)
+y26 <- read_csv(paste0(raw, "sos_enr_2026_general_county.csv"), show_col_types = FALSE) %>%
+  select(county, rv, gov_total) %>% mutate(year = 2026)
+
+# Turnout: votes in the governor's race over registered voters
+votes <- bind_rows(y18, y22, y26) %>%
+  mutate(k = key(county)) %>%
+  left_join(fips %>% select(k, fips), by = "k") %>%
+  mutate(turnout = 100 * gov_total / rv)
+
+# Census facts, ACS 2020 to 2024
+acs <- read_csv(paste0(raw, "acs2024_5yr_tx_counties.csv"), col_types = cols(cty = "c")) %>%
+  mutate(fips = paste0("48", cty)) %>%
+  left_join(fips %>% select(fips, name, sqmi), by = "fips") %>%
+  transmute(fips, name, pop, sqmi,
+            med_age     = age,                 # median age
+            pct_college = bach,                # % of adults 25+ with a college degree
+            med_income  = inc,                 # median household income
+            crowded     = log10(pop / sqmi))   # people per square mile, log scale
+
+checks <- c(rows = nrow(votes), duplicates = sum(duplicated(votes[, c("fips", "year")])),
+            missing = sum(is.na(votes$turnout)), over_100 = sum(votes$turnout > 100))
+checks
+```
+
+Each file spells county names its own way ("DeWitt", "LASALLE"), so everything joins on the county's five-digit FIPS code. That gives `r checks["rows"]` rows, 254 counties times three years, with no duplicates, no gaps, and no county above 100%.
+
+Two fixes mattered. The 2018 file had Ellis and El Paso swapped, which put Ellis at 185% turnout. And the state's own Ellis page prints its 2018 turnout as 14% while its counts give 57%. So every turnout here comes from the counts, never from a printed percentage.
+
+Turnout means votes in the governor's race over registered voters. That runs a little below ballots cast, since some voters skip that race, but it is measured the same way in every year.
+
+### Step 2 · Tone down the tiniest counties
+
+```{r cap}
+# A county of a few dozen people swings wildly on a handful of residents.
+# Cap each census fact at its 1st and 99th percentile.
+cap <- function(x) { q <- quantile(x, c(.01, .99)); pmin(pmax(x, q[1]), q[2]) }
+acs <- acs %>% mutate(across(c(med_age, pct_college, med_income, crowded), cap))
+
+panel <- votes %>% inner_join(acs, by = "fips") %>%
+  group_by(year) %>%
+  mutate(high = factor(ifelse(turnout > median(turnout), "High", "Low"), levels = c("High", "Low"))) %>%
+  ungroup()
+```
+
+Some counties are tiny. Loving has 148 registered voters, and a few counties list more registered voters than the census counts residents. Those quirks are real, but they shouldn't steer a model, so I capped each census fact at its 1st and 99th percentile.
+
+### Step 3 · See where the votes are
+
+```{r chart-spread}
+#| renderings: [light, dark]
+#| fig-height: 4.2
+#| fig-cap: "Fig. 1 · Turnout in each county, by year. Each dot is one county; the bar is turnout for the state as a whole."
+#| fig-alt: "Three columns of dots, one per year. County turnout runs from about 30% to 70% each year. Statewide turnout is 52.8% in 2018, 45.9% in 2022 and 52.0% in 2026."
+state <- panel %>% group_by(year) %>% summarise(turnout = 100 * sum(gov_total) / sum(rv))
+
+set.seed(6351)
+bp_both(function(k) {
+  ggplot(panel, aes(factor(year), turnout)) +
+    geom_jitter(width = 0.22, height = 0, size = 1.3, alpha = 0.5, stroke = 0, colour = k$mark) +
+    geom_errorbar(data = state, aes(ymin = turnout, ymax = turnout), width = 0.55,
+                  linewidth = 1.1, colour = k$ink) +
+    geom_text(data = state, aes(label = pct(turnout, 1)), nudge_x = 0.4, hjust = 0,
+              size = 3.5, colour = k$ink) +
+    scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(25, 75)) +
+    labs(title = "Turnout dipped in 2022 and came back in 2026",
+         subtitle = "Counties spread from about 30% to 70% every year.",
+         x = NULL, y = "Turnout") +
+    theme(panel.grid.major.x = element_blank())
+})
+```
+
+```{r concentration}
+#| include: false
+d26 <- panel %>% filter(year == 2026) %>% arrange(desc(gov_total))
+top10_share <- sum(d26$gov_total[1:10]) / sum(d26$gov_total)
+small_half  <- d26 %>% slice_tail(n = 127)
+small_votes <- sum(small_half$gov_total) / sum(d26$gov_total)
+small_land  <- sum(small_half$sqmi) / sum(d26$sqmi)
+```
+
+```{r chart-land}
+#| renderings: [light, dark]
+#| fig-height: 3.2
+#| fig-cap: "Fig. 2 · Counties ranked by 2026 votes cast, split into three tiers: what share of the counties, the land and the votes each tier holds"
+#| fig-alt: "Three stacked bars. The ten largest counties are 4% of counties and 7% of the land but cast 59% of votes. The smallest 127 counties are half of counties and over half the land but cast about 3% of votes."
+tiers <- d26 %>%
+  mutate(tier = case_when(row_number() <= 10  ~ "Largest 10",
+                          row_number() <= 127 ~ "Middle 117",
+                          TRUE                ~ "Smallest 127")) %>%
+  group_by(tier) %>%
+  summarise(Counties = n() / 254, Land = sum(sqmi), Votes = sum(gov_total)) %>%
+  mutate(Land = Land / sum(Land), Votes = Votes / sum(Votes)) %>%
+  pivot_longer(-tier, names_to = "measure", values_to = "share") %>%
+  mutate(measure = factor(measure, levels = c("Votes", "Land", "Counties")),
+         tier = factor(tier, levels = c("Smallest 127", "Middle 117", "Largest 10")))
+
+bp_both(function(k) {
+  ggplot(tiers, aes(share, measure, fill = tier)) +
+    geom_col(width = 0.62, colour = NA) +
+    geom_text(aes(label = ifelse(share > 0.06, percent(share, 1), "")),
+              position = position_stack(vjust = 0.5), size = 3.3,
+              colour = ifelse(tiers$tier == "Middle 117", k$ink, k$paper)) +
+    scale_fill_manual(values = c(`Largest 10` = k$series[1], `Middle 117` = k$soft, `Smallest 127` = k$series[2]),
+                      breaks = c("Largest 10", "Middle 117", "Smallest 127")) +
+    scale_x_continuous(labels = percent, expand = c(0, 0)) +
+    labs(title = "Ten counties cast most of the votes. Half the counties cast almost none.",
+         x = NULL, y = NULL) +
+    theme(panel.grid.major.y = element_blank())
+})
+```
+
+The ten largest counties cast `r pct(100 * top10_share)` of 2026 votes. The smallest 127, half of all counties, cast `r pct(100 * small_votes, 1)` while covering `r pct(100 * small_land)` of the land. Any statewide average is mostly a story about the big metros, so the rest of this works county by county.
+
+### Step 4 · Group the counties by four facts
+
+K-means sorts counties into groups that are alike. I gave it four facts: median age, the share of adults with a college degree, median household income, and how crowded the county is. All four are scaled first so income, in dollars, doesn't drown out age, in years. Race and ethnicity stay out; the question is about age, education, income and place.
+
+```{r kmeans}
+facts <- c("med_age", "pct_college", "med_income", "crowded")
+X <- scale(d26[, facts])
+
+set.seed(6351)
+spread <- sapply(1:7, function(k) kmeans(X, k, nstart = 50)$tot.withinss)
+km <- kmeans(X, 3, nstart = 50)
+
+# Name each group by its profile, so the names don't depend on k-means' numbering
+centers <- as.data.frame(km$centers)
+names_by <- character(3)
+names_by[which.max(centers$crowded)] <- "Big cities and suburbs"
+rest <- setdiff(1:3, which.max(centers$crowded))
+names_by[rest[which.max(centers$med_age[rest])]] <- "Older small towns"
+names_by[rest[which.min(centers$med_age[rest])]] <- "Younger, lower-income counties"
+d26$group <- factor(names_by[km$cluster],
+                    levels = c("Big cities and suburbs", "Older small towns", "Younger, lower-income counties"))
+```
+
+```{r chart-elbow}
+#| renderings: [light, dark]
+#| fig-height: 3.4
+#| fig-cap: "Fig. 3 · How tight the groups are, by number of groups. The curve bends at three; past that, more groups barely help."
+#| fig-alt: "A falling line from one to seven groups. It drops steeply to three groups and flattens after."
+elbow <- data.frame(k = 1:7, spread = spread)
+bp_both(function(k) {
+  ggplot(elbow, aes(k, spread)) +
+    geom_line(linewidth = 0.9) + geom_point(size = 2.2) +
+    annotate("point", x = 3, y = spread[3], size = 5, shape = 21, fill = NA, colour = "#F25C1F", stroke = 1.2) +
+    scale_x_continuous(breaks = 1:7) +
+    scale_y_continuous(labels = comma, limits = c(0, NA)) +
+    labs(title = "Three groups", x = "Number of groups", y = "Spread within groups") +
+    theme(panel.grid.major.x = element_blank())
+})
+```
+
+```{r groups}
+grp <- panel %>% left_join(d26 %>% select(fips, group), by = "fips") %>%
+  group_by(group, year) %>%
+  summarise(turnout = 100 * sum(gov_total) / sum(rv), .groups = "drop")
+
+prof <- d26 %>% group_by(Group = group) %>%
+  summarise(Counties = n(),
+            `Share of votes` = percent(sum(gov_total) / sum(d26$gov_total), 1),
+            `Median age` = round(median(med_age), 1),
+            `College degree` = pct(median(pct_college)),
+            `Median income` = dollar(round(median(med_income), -3)),
+            Examples = paste(head(name, 3), collapse = ", "))
+kable(prof, align = "lrrrrrl", caption = "The three groups, 2026")
+```
+
+```{r chart-groups}
+#| renderings: [light, dark]
+#| fig-height: 4
+#| fig-cap: "Fig. 4 · Turnout by group and year, counting every vote in the group"
+#| fig-alt: "Three lines. Older small towns turn out highest and barely move, about 55% to 57%. Big cities and suburbs run 55%, 47%, 54%. Younger, lower-income counties run lowest, 46%, 41%, 45%."
+bp_both(function(k) {
+  ggplot(grp, aes(year, turnout, colour = group)) +
+    geom_line(linewidth = 0.9) + geom_point(size = 2.2) +
+    geom_text(data = grp %>% filter(year == 2026), aes(label = pct(turnout)),
+              hjust = -0.35, size = 3.3, show.legend = FALSE) +
+    scale_colour_manual(values = setNames(k$series, levels(d26$group))) +
+    scale_x_continuous(breaks = c(2018, 2022, 2026), expand = expansion(mult = c(0.05, 0.12))) +
+    scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(38, 60)) +
+    labs(title = "Older small towns vote steadily. The cities swing the most.",
+         x = NULL, y = "Turnout") +
+    theme(legend.direction = "vertical", panel.grid.major.x = element_blank())
+})
+```
+
+The groups differ in level and in steadiness. Older small towns turned out highest and barely moved, even in 2022. The big cities and suburbs dipped hard in 2022 and came back. The younger, lower-income counties ran lowest every year.
+
+### Step 5 · Ask a tree to call 2026
+
+Now a sharper question. Label each county High or Low each year, depending on whether its turnout beat the middle county that year. Can the four census facts call the label?
+
+I trained a decision tree on 2018 and 2022 and tested it on 2026, which it had never seen. I kept it to two levels so the rule stays readable. To be worth anything, it has to beat two simple guesses: a coin flip, and "the same as 2022."
+
+```{r tree}
+train <- panel %>% filter(year < 2026)
+test  <- panel %>% filter(year == 2026)
+
+tree <- rpart(high ~ med_age + pct_college + med_income + crowded, data = train,
+              method = "class", control = rpart.control(maxdepth = 2))
+# Each split node lists its chosen split first, then runners-up; pull the chosen ones
+nodes   <- tree$frame[tree$frame$var != "<leaf>", ]
+first   <- cumsum(c(1, head(1 + nodes$ncompete + nodes$nsurrogate, -1)))
+chosen  <- tree$splits[first, "index"]
+split_age <- chosen[nodes$var == "med_age"]       # first question
+split_col <- chosen[nodes$var == "pct_college"]   # second question, for younger counties
+
+test$call <- predict(tree, test, type = "class")
+tree_acc  <- mean(test$call == test$high)
+
+last_time <- panel %>% filter(year == 2022) %>% select(fips, last = high)
+test <- test %>% left_join(last_time, by = "fips")
+habit_acc <- mean(test$last == test$high)
+
+data.frame(Guess = c("Coin flip", "Decision tree on census facts", "Same as 2022"),
+           `Counties called right in 2026` = c("about 127 of 254 (50%)",
+             paste0(sum(test$call == test$high), " of 254 (", percent(tree_acc, 0.1), ")"),
+             paste0(sum(test$last == test$high), " of 254 (", percent(habit_acc, 0.1), ")")),
+           check.names = FALSE) %>%
+  kable(align = "lr", caption = "Calling 2026: high or low turnout, county by county")
+```
+
+```{r chart-tree}
+#| renderings: [light, dark]
+#| fig-height: 4.4
+#| fig-cap: "Fig. 5 · Every county in 2026, by median age and college degree share. The orange lines are the tree's two questions; the shaded area is where it calls High."
+#| fig-alt: "Scatter plot of 254 counties. A vertical line at median age 39.5 and, left of it, a horizontal line at 24% college degree split the chart. Most high-turnout counties sit right of the age line or above the college line; most low-turnout counties sit in the lower left."
+bp_both(function(k) {
+  ggplot(test, aes(med_age, pct_college, colour = high, shape = high)) +
+    annotate("rect", xmin = split_age, xmax = Inf, ymin = -Inf, ymax = Inf, fill = k$mark, alpha = 0.08) +
+    annotate("rect", xmin = -Inf, xmax = split_age, ymin = split_col, ymax = Inf, fill = k$mark, alpha = 0.08) +
+    geom_vline(xintercept = split_age, linewidth = 0.6, colour = "#F25C1F") +
+    annotate("segment", x = -Inf, xend = split_age, y = split_col, yend = split_col, linewidth = 0.6, colour = "#F25C1F") +
+    geom_point(size = 2, alpha = 0.8, stroke = 0.6) +
+    annotate("label", x = split_age + 0.4, y = Inf, vjust = 1.3, hjust = 0, size = 3.2, colour = k$ink,
+             fill = k$paper, label.size = 0, label = paste0("Age over ", split_age, ": High")) +
+    annotate("label", x = -Inf, y = 52, vjust = 1, hjust = -0.03, size = 3.2, colour = k$ink,
+             fill = k$paper, label.size = 0, lineheight = 1.1,
+             label = paste0("Younger, but over ", round(split_col), "%\nwith degrees: High")) +
+    scale_colour_manual(values = c(High = k$series[1], Low = k$series[2]), labels = c("Turnout above the middle", "Below the middle")) +
+    scale_shape_manual(values = c(High = 16, Low = 1), labels = c("Turnout above the middle", "Below the middle")) +
+    scale_y_continuous(labels = function(x) paste0(x, "%")) +
+    labs(title = "Two questions sort most counties",
+         x = "Median age", y = "Adults with a college degree")
+})
+```
+
+The tree asks two questions. **Is the median age over `r split_age`?** If yes, it calls High. If not, **do more than `r round(split_col)`% of adults have a college degree?** If yes, High; if not, Low. Income and how crowded the county is never came up.
+
+That rule called `r percent(tree_acc, 0.1)` of counties right in 2026. Most of its misses went one way: counties it called High that turned out below the middle.
+
+The habit guess did better still, at `r percent(habit_acc, 0.1)`. A county that beat the middle in 2022 mostly beat it again.
+::::
+:::::
+
+::::: {.cs-sec}
+:::: {.num}
+04
+::::
+:::: {}
+## Results and impact
+
+### What the numbers say
+
+- **Turnout follows age most of all.** Older counties turn out more, and steadily. Among younger counties, college degrees make the difference.
+- **The past is the best guide.** "Same as last time" beat the census model. That echoes the rig count study, where a model had to fight hard to beat "no change."
+- **Statewide numbers are big-metro numbers.** With ten counties casting most of the votes, a swing in Harris or Dallas moves the state more than all the small counties together.
+
+### What I'd tell a county election office
+
+1. **Plan from your own history first.** Last midterm's turnout, adjusted for new registrations, is a better starting point than any profile of the county.
+2. **Use the profile to set the range.** Older counties can plan close to their past numbers. Big cities and younger counties swing more between elections, so they need more slack in workers and ballots.
+3. **Watch the gap between the two.** When a county's turnout drifts away from what its profile suggests, something local is going on, and that is worth a look before the next election.
+
+### What this doesn't settle
+
+Three elections is a short record, and the 2026 counts are the state's election-night numbers, not the final canvass. The census facts are averages for the whole county, so they say nothing about which people inside a county voted. And the tree only learned what high and low looked like in 2018 and 2022, two midterms with very different turnout.
+
+::: {#try-it .try-it}
+[Try it · The county map]{.label .label-orange}
+
+Flip between the three midterms, switch the map from turnout to the three groups or to the tree's call, and tap any county to see its numbers.
+
+```{=html}
+<div class="tx" id="tx-map" hidden>
+  <div class="tx-bar">
+    <div class="tx-seg" role="group" aria-label="Election year" id="tx-year">
+      <button type="button" data-year="2018">2018</button><button type="button" data-year="2022">2022</button><button type="button" data-year="2026" aria-pressed="true">2026</button>
+    </div>
+    <div class="tx-seg" role="group" aria-label="Color the map by" id="tx-view">
+      <button type="button" data-view="turnout" aria-pressed="true">Turnout</button><button type="button" data-view="group">Groups</button><button type="button" data-view="tree">Tree's call</button>
+    </div>
+    <label class="tx-find"><span class="label">Find a county</span><input type="text" id="tx-find" list="tx-names" placeholder="Harris" autocomplete="off"></label>
+    <datalist id="tx-names"></datalist>
+  </div>
+  <div class="tx-body">
+    <figure class="tx-fig">
+      <svg id="tx-svg" role="img" aria-label="Map of Texas counties colored by the chosen measure"></svg>
+      <figcaption class="tx-key" id="tx-key"></figcaption>
+    </figure>
+    <div class="tx-card" id="tx-card" aria-live="polite"></div>
+  </div>
+</div>
+<noscript><p class="muted">The county map needs JavaScript.</p></noscript>
+```
+
+[Turnout is governor votes over registered voters. 2026 counts are election-night numbers from the Texas Secretary of State.]{.muted}
+:::
+
+```{r map-data}
+#| echo: false
+#| output: asis
+# Hand the map to the browser as JSON: one SVG path per county, plus its numbers.
+lon0 <- -100; lat0 <- 31.2; sx <- cos(lat0 * pi / 180)
+proj <- function(p) c(round((p[[1]] - lon0) * sx * 46 + 330, 1), round((lat0 - p[[2]]) * 46 + 280, 1))
+ring_path <- function(r) {
+  pts <- t(sapply(r, proj))
+  pts <- pts[c(TRUE, rowSums(abs(diff(pts))) > 0), , drop = FALSE]   # drop repeated points
+  paste0("M", paste(apply(pts, 1, paste, collapse = ","), collapse = "L"), "Z")
+}
+shape_of <- function(g) {
+  polys <- if (g$type == "Polygon") list(g$coordinates) else g$coordinates
+  paste(unlist(lapply(polys, function(p) sapply(p, ring_path))), collapse = "")
+}
+paths <- setNames(sapply(geo$features, function(f) shape_of(f$geometry)),
+                  sapply(geo$features, function(f) f$id))
+
+wide <- panel %>% select(fips, year, turnout, rv) %>%
+  pivot_wider(names_from = year, values_from = c(turnout, rv))
+cty <- d26 %>% select(fips, name, group, med_age, pct_college, med_income, pop) %>%
+  left_join(wide, by = "fips") %>%
+  left_join(test %>% select(fips, call, high), by = "fips") %>%
+  arrange(name)
+med_by_year <- panel %>% group_by(year) %>% summarise(m = round(median(turnout), 1))
+
+mapdata <- list(
+  split = split_age, groups = levels(d26$group), medians = as.list(setNames(med_by_year$m, med_by_year$year)),
+  counties = lapply(seq_len(nrow(cty)), function(i) { r <- cty[i, ]; list(
+    f = r$fips, n = r$name, d = unname(paths[r$fips]), g = as.integer(r$group) - 1L,
+    t = round(c(r$turnout_2018, r$turnout_2022, r$turnout_2026), 1),
+    rv = c(r$rv_2018, r$rv_2022, r$rv_2026),
+    age = round(r$med_age, 1), col = round(r$pct_college, 1), inc = round(r$med_income, -2), pop = r$pop,
+    call = as.integer(r$call == "High"), hi = as.integer(r$high == "High")) }))
+cat("```{=html}\n<script type=\"application/json\" id=\"tx-data\">",
+    toJSON(mapdata, auto_unbox = TRUE, digits = NA),
+    "</script>\n```\n", sep = "")
+```
+
+```{r guard}
+#| include: false
+# The words on this page lean on these results. Stop the build if they stop being true.
+stopifnot(
+  checks["rows"] == 762, checks["duplicates"] == 0, checks["missing"] == 0, checks["over_100"] == 0,
+  all(round(state$turnout, 1) == c(52.8, 45.9, 52.0)),
+  top10_share > 0.55, top10_share < 0.62, small_votes < 0.04, small_land > 0.5,
+  as.vector(table(d26$group)) == c(36, 78, 140),
+  nrow(tree$frame) == 5, split_age > 39, split_age < 40,       # two questions: age,
+  split_col > 23, split_col < 25,                              #   then college degrees
+  sum(test$call == "High" & test$high == "Low") > sum(test$call == "Low" & test$high == "High"),
+  tree_acc > 0.74, tree_acc < 0.8, habit_acc > tree_acc
+)
+```
+::::
+:::::
+
+::::: {.cs-sec}
+:::: {.num}
+05
+::::
+:::: {}
+## Code
+
+Every chart and number on this page comes from the R code folded under each step. Press "Show all code" at the top to open it all at once.
+
+- **This page's source:** [projects/tx-turnout.qmd](https://github.com/ducle26/bill-portfolio/blob/main/projects/tx-turnout.qmd) in the site's repo, with the data files beside it.
+- **The class version:** [github.com/ducle26/tx-midterm-turnout](https://github.com/ducle26/tx-midterm-turnout) holds the R script from my class presentation, the raw files exactly as pulled, a cleaning log, and a note on how to run it.
+
+Data: Texas Secretary of State, county results and voter registration for the 2018, 2022 and 2026 November general elections ([sos.state.tx.us](https://www.sos.state.tx.us/elections/historical/index.shtml)); OpenElections, Texas 2018 general by county ([GitHub](https://github.com/openelections/openelections-data-tx)); U.S. Census Bureau, American Community Survey 2020 to 2024 5-year estimates, via [Census Reporter](https://censusreporter.org); Census county boundaries.
+::::
+:::::
+
+```{=html}
+<nav class="sample-nav"><a href="late-delivery.html">← CS-02 · Late delivery risk</a><a href="melbourne-housing.html">CS-04 · Melbourne housing →</a></nav>
+<script src="../assets/js/casestudy.js"></script>
+<script src="../assets/js/txmap.js"></script>
+```
