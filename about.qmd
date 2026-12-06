@@ -56,10 +56,10 @@ pagetitle: "About · Duc (Bill) Le"
     <span class="otc-cap">Laps to clear my head.</span>
   </div>
   <div class="otc-card otc-music-card">
-    <button class="otc-music" type="button" data-otc-music aria-label="Play my Celine Dion playlist on the record player">
+    <button class="otc-music" type="button" data-otc-music aria-label="Play my playlist on the record player">
       <svg class="otc-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="19"/><circle cx="32" cy="32" r="13"/><circle class="otc-label" cx="32" cy="32" r="7"/><circle cx="32" cy="32" r="1.5"/></svg>
       <span class="label">Music</span>
-      <span class="otc-cap">On repeat: Celine Dion.</span>
+      <span class="otc-cap">On repeat: Celine Dion and a mixed bag.</span>
       <span class="otc-cta">▶ Play on the record player</span>
     </button>
     <a class="otc-yt" href="https://www.youtube.com/playlist?list=PLFi08E4jN9Ic" target="_blank" rel="noopener">Open on YouTube ↗</a>

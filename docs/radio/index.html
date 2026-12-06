@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <script src="../assets/audio/playlist.js"></script>
 <script src="../assets/js/field.js"></script>
+<script src="../assets/audio/bside.js"></script>
 <style>
   :root {
     --paper: #F6F7F5; --paper-2: #EEF0EC; --grid: #E3E7EC; --grid-strong: #CDD4DC;
@@ -93,14 +94,12 @@
 
 <script>
 /* ===================== Settings for Bill =====================
-   1. youtubePlaylist: the B-side. A YouTube playlist id, the part after
-      "list=" in its address. Keep it the same as PLAYLIST in
-      assets/js/site.js.
+   1. The B-side songs are listed in assets/audio/bside.js, shared with the
+      corner record player.
    2. The A-side tracks come from assets/audio/playlist.js. If that list is
       empty, the A-side plays the site's built-in music.
    ============================================================ */
 var CONFIG = {
-  youtubePlaylist: "PLFi08E4jN9Ic",
   // The A-side list lives in assets/audio/playlist.js, shared with the corner player.
   fieldTracks: (window.BL_TRACKS || []).map(function (t) { return { title: t.title, artist: t.artist, file: "../" + t.file, source: t.source }; })
 };
@@ -174,7 +173,11 @@ var CONFIG = {
     playing = true; heartbeat(true); render(); drawViz();
     if (bc) bc.postMessage({ type: "playing", id: myId });
   }
-  if (bc) bc.onmessage = function (ev) { if (ev.data && ev.data.type === "playing" && ev.data.id !== myId && playing) stopAll(); };
+  if (bc) bc.onmessage = function (ev) {
+    if (!ev.data || ev.data.type !== "playing" || ev.data.id === myId) return;
+    if (playing) stopAll();
+    if (bside) bside.pause();
+  };
   window.addEventListener("pagehide", function () { heartbeat(false); try { localStorage.removeItem("bl-radio-alive"); } catch (e) {} });
   function toggle() { if (playing) stopAll(); else play(); }
   function next() { idx = (idx + 1) % tracks.length; play(); }
@@ -216,6 +219,7 @@ var CONFIG = {
   }
 
   // Channels
+  var bside = null; // the B-side player, while that side is open
   function setChannel(ch) {
     $("ch1").setAttribute("aria-pressed", ch === 1); $("ch2").setAttribute("aria-pressed", ch === 2);
     $("field-ui").hidden = ch !== 1; $("yt-ui").hidden = ch !== 2; viz.hidden = ch !== 1;
@@ -224,19 +228,18 @@ var CONFIG = {
     if (ch === 2) {
       stopAll();
       $("t-title").textContent = "Bill's picks";
-      $("t-artist").textContent = "My favorite Celine Dion songs, played by YouTube";
-      var ui = $("yt-ui");
-      if (!ui.firstChild) {
-        if (CONFIG.youtubePlaylist) {
-          var f = document.createElement("iframe");
-          f.src = "https://www.youtube-nocookie.com/embed/videoseries?list=" + CONFIG.youtubePlaylist + "&loop=1&rel=0";
-          f.title = "Bill's YouTube playlist"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
-          ui.appendChild(f);
-        } else {
-          ui.innerHTML = '<div class="empty">Bill hasn\'t plugged in his playlist yet. Check back soon.</div>';
-        }
+      $("t-artist").textContent = "Celine Dion and a mixed bag, played by YouTube";
+      if (!bside && window.BLBside) {
+        bside = window.BLBside.mount($("yt-ui"), { onPlay: function (t) {
+          if (playing) stopAll();
+          if (t) { $("t-title").textContent = t.title; $("t-artist").textContent = t.artist; }
+          if (bc) bc.postMessage({ type: "playing", id: myId });
+        } });
       }
-    } else { render(); drawViz(); }
+    } else {
+      if (bside) { bside.destroy(); bside = null; }
+      render(); drawViz();
+    }
   }
 
   $("ch1").addEventListener("click", function () { setChannel(1); });

@@ -168,9 +168,9 @@
   // the music starts on the first click, and the player says so while it waits.
   // A-side: tracks listed in assets/audio/playlist.js, or the built-in music
   // (assets/js/field.js) when that list is empty. B-side: Bill's picks on YouTube.
-  var PLAYLIST = "PLFi08E4jN9Ic"; // B-side: the YouTube playlist id, the part after "list=" in its address
+  // The B-side songs are listed in assets/audio/bside.js, shared with the pop-out player.
   var DEFAULT_VOL = 38;
-  var music = { backend: null, on: false, armed: false, saveTimer: null, side: "a", loading: null };
+  var music = { backend: null, on: false, armed: false, saveTimer: null, side: "a", loading: null, bside: null };
   var bc = null, myId = Math.random().toString(36).slice(2);
   try { bc = new BroadcastChannel("bill-radio"); } catch (e) {}
 
@@ -196,7 +196,7 @@
         '<div class="rp-ctl"><button type="button" data-act="prev" aria-label="Previous track">◀◀</button><button type="button" data-act="toggle" class="rp-play" aria-label="Play">▶</button><button type="button" data-act="next" aria-label="Next track">▶▶</button>' +
         '<label class="rp-vol"><span class="label">Vol</span><input type="range" id="rp-vol" min="0" max="100" step="1" value="' + DEFAULT_VOL + '" aria-label="Volume"></label></div>' +
         '<p class="rp-note" data-rp="a-note"></p></div>' +
-      '<div class="rp-b" hidden><div class="rp-yt"></div><p class="rp-note"><span data-rp="b-note">My favorite Celine Dion songs, played by YouTube.</span> <a class="rp-pop" href="' + ROOT + 'radio/index.html" target="bill-radio">Pop out ↗</a></p></div>' +
+      '<div class="rp-b" hidden><div class="rp-yt"></div><p class="rp-note"><span data-rp="b-note">Celine Dion and a mixed bag, played by YouTube.</span> <a class="rp-pop" href="' + ROOT + 'radio/index.html" target="bill-radio">Pop out ↗</a></p></div>' +
     "</div>";
   document.body.appendChild(rp);
   var musicBtn = rp.querySelector(".rp-deck"), rpMore = rp.querySelector(".rp-more"), rpPanel = rp.querySelector(".rp-panel");
@@ -308,6 +308,7 @@
     var t = track != null ? track : (same ? pos.t || 0 : 0), at = track != null ? 0 : (same && pos.on ? pos.s || 0 : 0);
     return music.backend.start(t, at, fade).then(function (ok) {
       if (!ok) return false;
+      if (music.side === "b") { music.backend.stop(0); return false; }
       music.on = true; music.armed = false; updateMusicUi(); savePos(true); showNow();
       clearInterval(music.saveTimer); music.saveTimer = setInterval(function () { savePos(true); }, 1000);
       if (bc) bc.postMessage({ type: "playing", id: myId });
@@ -326,9 +327,10 @@
     showNow("♪ Click anywhere for sound");
     function go(e) {
       if (e && e.target && e.target.closest && e.target.closest(".record-player")) return; // the player handles itself
+      var toB = e && e.target && e.target.closest && e.target.closest("[data-otc-music]"); // that tap opens the B-side
       ["pointerdown", "keydown", "touchend"].forEach(function (t) { window.removeEventListener(t, go, true); });
       music.armed = false;
-      if (!musicPref() || music.on || radioAlive() || music.side === "b") { updateMusicUi(); return; }
+      if (toB || !musicPref() || music.on || radioAlive() || music.side === "b") { updateMusicUi(); return; }
       startMusic(1.5);
     }
     ["pointerdown", "keydown", "touchend"].forEach(function (t) { window.addEventListener(t, go, true); });
@@ -359,13 +361,20 @@
     var yt = rp.querySelector(".rp-yt");
     if (side === "b") {
       stopMusic(0.4);
-      if (!yt.firstChild) {
-        var f = document.createElement("iframe");
-        f.src = "https://www.youtube-nocookie.com/embed/videoseries?list=" + PLAYLIST + "&loop=1&rel=0";
-        f.title = "Bill's picks on YouTube"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
-        yt.appendChild(f);
+      if (!music.bside) {
+        var mountB = function () {
+          if (music.side !== "b" || music.bside || !window.BLBside) return;
+          music.bside = window.BLBside.mount(yt, { onPlay: function () {
+            stopMusic(0.3);
+            if (bc) bc.postMessage({ type: "playing", id: myId });
+          } });
+        };
+        if (window.BLBside) mountB(); else loadScript(ROOT + "assets/audio/bside.js", mountB);
       }
-    } else { yt.innerHTML = ""; }
+    } else {
+      if (music.bside) { music.bside.destroy(); music.bside = null; }
+      yt.innerHTML = "";
+    }
   }
   function openPanel(open) {
     rpPanel.hidden = !open; rpMore.setAttribute("aria-expanded", open ? "true" : "false");
@@ -389,7 +398,7 @@
     if (!w) window.location.href = this.href;
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !rpPanel.hidden) openPanel(false); });
-  if (bc) bc.onmessage = function (ev) { if (ev.data && ev.data.type === "playing" && ev.data.id !== myId) stopMusic(0.6); };
+  if (bc) bc.onmessage = function (ev) { if (ev.data && ev.data.type === "playing" && ev.data.id !== myId) { stopMusic(0.6); if (music.bside) music.bside.pause(); } };
   // About page "Off the clock" cards: the music card opens the B-side, the food card shows the menu.
   document.querySelectorAll("[data-otc-music]").forEach(function (b) {
     b.addEventListener("click", function () { openPanel(true); setSide("b"); });
