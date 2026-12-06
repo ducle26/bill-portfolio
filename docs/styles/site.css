@@ -1228,3 +1228,9 @@ button.otc-card:hover, .otc-music-card:hover { transform: translateY(-2px); bord
 .otc-yt { font-size: 0.82rem; margin-top: 0.35rem; }
 @media (max-width: 720px) { .otc-grid { grid-template-columns: 1fr; } .otc-card { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 0.9rem; } .otc-icon { width: 44px; height: 44px; margin: 0; } .otc-card > .label, .otc-music > .label { flex: 1; } .otc-cap, .otc-more, .otc-cta, .otc-yt { flex-basis: 100%; } .otc-music { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 0.9rem; } }
 @media (prefers-reduced-motion: reduce) { .otc-card { transition: none; } .otc-music-card:hover .otc-icon { animation: none; } }
+
+/* ---------- Record player, B-side only (A-side archived) ---------- */
+.record-player.b-only .rp-sides, .record-player.b-only .rp-a { display: none !important; }
+.rp-b .rp-pop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 7px 10px; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; white-space: nowrap; font-family: "Space Mono", monospace; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.rp-b .rp-pop span { white-space: normal; text-align: right; text-transform: none; letter-spacing: 0; font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 0.74rem; color: var(--ink-2); }
+.rp-b .rp-pop:hover { border-color: var(--orange); color: var(--orange-ink); }

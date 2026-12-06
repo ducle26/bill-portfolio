@@ -45,7 +45,6 @@ body-classes: home
         <span class="muted">The whole way down. There's a game at the bottom.</span>
       </button>
     </div>
-    <label class="sound-switch"><input type="checkbox" id="picker-sound" checked><span class="sw" aria-hidden="true"></span><span class="mono">Enter with sound</span></label>
     <button class="skip" data-visitor-pick="skip">Skip</button>
   </div>
 </div>

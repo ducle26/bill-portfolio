@@ -5,15 +5,15 @@
      id:     the 11 characters after "v=" in the song's YouTube address
      title:  the song name shown in the list
      artist: who sings it
-   The list plays top to bottom and loops. It does not update itself when the
-   YouTube playlist changes (https://www.youtube.com/playlist?list=PLFi08E4jN9Ic).
+   The list plays top to bottom and loops, in the order below (Bill's order, not
+   the YouTube playlist's). It does not update itself when the YouTube playlist changes (https://www.youtube.com/playlist?list=PLFi08E4jN9Ic).
 */
 window.BL_BSIDE = [
+  { id: "gfTk-0qSMaY", title: "My Heart Will Go On", artist: "Céline Dion" },
+  { id: "WOhSJUrkxrQ", title: "To Love You More", artist: "Céline Dion" },
   { id: "qpdY2Gw4QbU", title: "The Power of Love", artist: "Céline Dion" },
   { id: "4bDHGWTlcWY", title: "Because You Loved Me", artist: "Céline Dion" },
   { id: "kZkYPbOTY0U", title: "It's All Coming Back to Me Now", artist: "Céline Dion" },
-  { id: "WOhSJUrkxrQ", title: "To Love You More", artist: "Céline Dion" },
-  { id: "gfTk-0qSMaY", title: "My Heart Will Go On", artist: "Céline Dion" },
   { id: "EHbhrdSUyT0", title: "That's the Way It Is", artist: "Céline Dion" },
   { id: "bOWJlHkSNmI", title: "I Want You to Need Me", artist: "Céline Dion" },
   { id: "OO6rx2YTAyk", title: "All By Myself", artist: "Céline Dion" },
@@ -58,8 +58,9 @@ window.BL_BSIDE = [
 ];
 
 /* The B-side player: a YouTube player with Bill's track list under it.
-   BLBside.mount(element, { onPlay: fn }) builds it and returns { pause, destroy }.
-   onPlay(track) runs each time a song starts, so the A-side can go quiet. */
+   BLBside.mount(element, { onPlay: fn, onState: fn }) builds it and returns
+   { play(i), toggle(), isPlaying(), pause(), destroy() }.
+   onPlay(track) runs each time a song starts; onState(playing) on every play or pause. */
 (function () {
   if (window.BLBside) return;
   var apiWaiters = null;
@@ -94,7 +95,7 @@ window.BL_BSIDE = [
 
   function mount(el, opts) {
     opts = opts || {};
-    var tracks = window.BL_BSIDE || [], player = null, ready = false, wanted = null, current = -1, dead = false;
+    var tracks = window.BL_BSIDE || [], player = null, ready = false, wanted = null, current = -1, dead = false, playing = false, started = false;
     addStyle();
     el.innerHTML = '<div class="bs-frame"><div></div></div><p class="bs-hint">Tap a song to play it</p><ol class="bs-list">' +
       tracks.map(function (t, i) {
@@ -109,7 +110,7 @@ window.BL_BSIDE = [
       if (b) { var top = b.parentNode.offsetTop, h = list.clientHeight; if (top < list.scrollTop || top > list.scrollTop + h - 40) list.scrollTop = Math.max(0, top - h / 3); }
     }
     function play(i) {
-      mark(i);
+      mark(i); started = true;
       if (ready) player.playVideoAt(i); else wanted = i;
     }
     list.addEventListener("click", function (e) {
@@ -126,7 +127,9 @@ window.BL_BSIDE = [
           onStateChange: function (ev) {
             var i = player.getPlaylistIndex ? player.getPlaylistIndex() : -1;
             if (i >= 0) mark(i);
-            if (ev.data === window.YT.PlayerState.PLAYING && opts.onPlay) opts.onPlay(tracks[i] || null);
+            var now = ev.data === window.YT.PlayerState.PLAYING || ev.data === window.YT.PlayerState.BUFFERING;
+            if (ev.data === window.YT.PlayerState.PLAYING) { started = true; if (opts.onPlay) opts.onPlay(tracks[i] || null); }
+            if (now !== playing) { playing = now; if (opts.onState) opts.onState(playing); }
           },
           // A song that won't play here (blocked by its owner or removed): move on to the next one.
           onError: function () { if (player && player.nextVideo) player.nextVideo(); }
@@ -134,6 +137,13 @@ window.BL_BSIDE = [
       });
     });
     return {
+      play: play,
+      isPlaying: function () { return playing || (wanted != null); },
+      toggle: function () {
+        if (playing) { try { player.pauseVideo(); } catch (e) {} return; }
+        if (!started || !ready) { play(current >= 0 ? current : 0); return; }
+        try { player.playVideo(); } catch (e) {}
+      },
       pause: function () { try { if (ready) player.pauseVideo(); } catch (e) {} },
       destroy: function () { dead = true; try { if (player && player.destroy) player.destroy(); } catch (e) {} el.innerHTML = ""; }
     };

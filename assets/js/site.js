@@ -170,7 +170,11 @@
   // (assets/js/field.js) when that list is empty. B-side: Bill's picks on YouTube.
   // The B-side songs are listed in assets/audio/bside.js, shared with the pop-out player.
   var DEFAULT_VOL = 38;
-  var music = { backend: null, on: false, armed: false, saveTimer: null, side: "a", loading: null, bside: null };
+  // The A-side (built-in music, assets/js/field.js and assets/audio/playlist.js) is archived.
+  // Set A_SIDE to true to bring it back. While it is off, nothing plays until a visitor
+  // presses the record player or the music card on the About page.
+  var A_SIDE = false;
+  var music = { backend: null, on: false, armed: false, saveTimer: null, side: A_SIDE ? "a" : "b", loading: null, bside: null, bOn: false, bPlayOnMount: false };
   var bc = null, myId = Math.random().toString(36).slice(2);
   try { bc = new BroadcastChannel("bill-radio"); } catch (e) {}
 
@@ -196,9 +200,10 @@
         '<div class="rp-ctl"><button type="button" data-act="prev" aria-label="Previous track">◀◀</button><button type="button" data-act="toggle" class="rp-play" aria-label="Play">▶</button><button type="button" data-act="next" aria-label="Next track">▶▶</button>' +
         '<label class="rp-vol"><span class="label">Vol</span><input type="range" id="rp-vol" min="0" max="100" step="1" value="' + DEFAULT_VOL + '" aria-label="Volume"></label></div>' +
         '<p class="rp-note" data-rp="a-note"></p></div>' +
-      '<div class="rp-b" hidden><div class="rp-yt"></div><p class="rp-note"><span data-rp="b-note">Celine Dion and a mixed bag, played by YouTube.</span> <a class="rp-pop" href="' + ROOT + 'radio/index.html" target="bill-radio">Pop out ↗</a></p></div>' +
+      '<div class="rp-b" hidden><div class="rp-yt"></div><p class="rp-note"><span data-rp="b-note">Celine Dion and a mixed bag, played by YouTube.</span></p><a class="rp-pop" href="' + ROOT + 'radio/index.html" target="bill-radio">Pop out ↗<span>keeps playing while you browse</span></a></div>' +
     "</div>";
   document.body.appendChild(rp);
+  if (!A_SIDE) rp.classList.add("b-only");
   var musicBtn = rp.querySelector(".rp-deck"), rpMore = rp.querySelector(".rp-more"), rpPanel = rp.querySelector(".rp-panel");
   var rpNow = rp.querySelector(".rp-now"), rpVol = rp.querySelector("#rp-vol"), nowTimer = null;
 
@@ -287,9 +292,10 @@
     clearTimeout(nowTimer); nowTimer = setTimeout(function () { rpNow.classList.remove("show"); }, text ? 7000 : 5000);
   }
   function updateMusicUi() {
-    rp.classList.toggle("on", music.on);
+    rp.classList.toggle("on", music.on || music.bOn);
     rp.classList.toggle("waiting", music.armed && !music.on);
-    musicBtn.setAttribute("aria-pressed", music.on ? "true" : "false");
+    musicBtn.setAttribute("aria-pressed", music.on || music.bOn ? "true" : "false");
+    if (!A_SIDE) musicBtn.title = music.bOn ? "Pause the music" : "Play my playlist";
     if (!music.backend) return;
     var st = music.backend.state(), total = music.backend.tracks.length;
     musicBtn.title = music.on ? "Now playing: " + st.title + ". Press to pause." : "Play music";
@@ -322,6 +328,7 @@
   }
   // Wait for the first click, tap, or key press, then start.
   function armGesture() {
+    if (!A_SIDE) return;
     if (music.armed) return;
     music.armed = true; updateMusicUi();
     showNow("♪ Click anywhere for sound");
@@ -336,13 +343,20 @@
     ["pointerdown", "keydown", "touchend"].forEach(function (t) { window.addEventListener(t, go, true); });
   }
   function tryAutoplay() {
+    if (!A_SIDE) return;
     if (!musicPref() || radioAlive() || music.on) return;
     ensureBackend(function () {
       updateMusicUi();
       startMusic(readPos().on ? 1.2 : 2.5).then(function (ok) { if (!ok) armGesture(); });
     });
   }
+  function playB(toggle) {
+    openPanel(true); setSide("b");
+    if (!music.bside) { music.bPlayOnMount = true; return; }
+    if (toggle || !music.bside.isPlaying()) music.bside.toggle();
+  }
   function toggleMusic() {
+    if (!A_SIDE) { playB(true); return; }
     ensureBackend(function () {
       if (music.on) { stopMusic(0.5); setPref(false); }
       else { setSide("a"); setPref(true); startMusic(1.2); }
@@ -364,15 +378,20 @@
       if (!music.bside) {
         var mountB = function () {
           if (music.side !== "b" || music.bside || !window.BLBside) return;
-          music.bside = window.BLBside.mount(yt, { onPlay: function () {
-            stopMusic(0.3);
-            if (bc) bc.postMessage({ type: "playing", id: myId });
-          } });
+          music.bside = window.BLBside.mount(yt, {
+            onPlay: function (t) {
+              stopMusic(0.3);
+              if (bc) bc.postMessage({ type: "playing", id: myId });
+              if (t && rpPanel.hidden) showNow("♪ " + t.title);
+            },
+            onState: function (on) { music.bOn = on; updateMusicUi(); }
+          });
+          if (music.bPlayOnMount) { music.bPlayOnMount = false; music.bside.toggle(); }
         };
         if (window.BLBside) mountB(); else loadScript(ROOT + "assets/audio/bside.js", mountB);
       }
     } else {
-      if (music.bside) { music.bside.destroy(); music.bside = null; }
+      if (music.bside) { music.bside.destroy(); music.bside = null; music.bOn = false; updateMusicUi(); }
       yt.innerHTML = "";
     }
   }
@@ -393,7 +412,8 @@
   rpVol.value = getVol();
   rpVol.addEventListener("input", function () { store.set("bl-vol", this.value); if (music.backend) music.backend.setVolume(this.value / 100); });
   rp.querySelector(".rp-pop").addEventListener("click", function (e) {
-    e.preventDefault(); setSide("a");
+    e.preventDefault();
+    if (A_SIDE) setSide("a"); else if (music.bside) music.bside.pause();
     var w = window.open(this.href, "bill-radio", "width=420,height=700,menubar=no,toolbar=no,location=no");
     if (!w) window.location.href = this.href;
   });
@@ -401,7 +421,7 @@
   if (bc) bc.onmessage = function (ev) { if (ev.data && ev.data.type === "playing" && ev.data.id !== myId) { stopMusic(0.6); if (music.bside) music.bside.pause(); } };
   // About page "Off the clock" cards: the music card opens the B-side, the food card shows the menu.
   document.querySelectorAll("[data-otc-music]").forEach(function (b) {
-    b.addEventListener("click", function () { openPanel(true); setSide("b"); });
+    b.addEventListener("click", function () { playB(false); });
   });
   document.querySelectorAll(".otc-food").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -412,6 +432,7 @@
   window.addEventListener("pagehide", function () { savePos(music.on); });
   // Start from a real click (the entrance choice on the home page).
   function startFromClick(withSound) {
+    if (!A_SIDE) return;
     setPref(withSound);
     if (!withSound) { stopMusic(0.3); music.armed = false; updateMusicUi(); return; }
     ensureBackend(function () { startMusic(2).then(function (ok) { if (!ok) armGesture(); }); });
@@ -421,9 +442,13 @@
   var gate = document.getElementById("picker") && !store.get("bl-visitor", true);
   if (!gate) setTimeout(tryAutoplay, readPos().on ? 150 : 2500);
   BL.music = {
-    stop: stopMusic, isOn: function () { return music.on; }, prefOn: musicPref,
-    // Turn the music down while mini Bill sings, then back up.
-    duck: function (down) { if (music.backend && music.on) music.backend.setVolume(getVol() / 100 * (down ? 0.15 : 1)); }
+    stop: stopMusic, isOn: function () { return music.on || music.bOn; }, prefOn: musicPref,
+    // Turn the music down while mini Bill sings, then back up. The B-side pauses instead.
+    duck: function (down) {
+      if (music.backend && music.on) music.backend.setVolume(getVol() / 100 * (down ? 0.15 : 1));
+      if (down && music.bside && music.bOn) { music.bside.pause(); music.bDucked = true; }
+      else if (!down && music.bDucked) { music.bDucked = false; if (music.bside && !music.bOn) music.bside.toggle(); }
+    }
   };
 
   /* ---------- Intro: the drawing sets itself up (home, once per visit) ---------- */

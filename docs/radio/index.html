@@ -47,6 +47,7 @@
   .ctl.play { width: 54px; height: 54px; background: var(--orange); border-color: var(--orange); color: var(--on-orange); font-size: 18px; }
   .vol { flex: 1; display: flex; align-items: center; gap: 8px; }
   input[type=range] { width: 100%; accent-color: var(--orange); }
+  .channels[hidden] { display: none; }
   .yt { margin: 0 14px 14px; }
   .yt iframe { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 1px solid var(--ink); display: block; }
   .yt .empty { border: 1px dashed var(--grid-strong); padding: 14px; color: var(--ink-2); font-size: 14px; }
@@ -100,6 +101,8 @@
       empty, the A-side plays the site's built-in music.
    ============================================================ */
 var CONFIG = {
+  // The A-side is archived: false shows only the B-side and plays nothing until a song is tapped.
+  aSide: false,
   // The A-side list lives in assets/audio/playlist.js, shared with the corner player.
   fieldTracks: (window.BL_TRACKS || []).map(function (t) { return { title: t.title, artist: t.artist, file: "../" + t.file, source: t.source }; })
 };
@@ -254,10 +257,19 @@ var CONFIG = {
   if (CONFIG.fieldTracks.length) {
     foot.innerHTML = "A-side credits: " + CONFIG.fieldTracks.map(function (t) { return (t.source ? '<a href="' + t.source + '" target="_blank" rel="noopener">' + t.title + "</a>" : t.title) + (t.artist ? " by " + t.artist : ""); }).join(" · ");
   } else {
-    foot.textContent = "The A-side is made live in your browser. The B-side plays through YouTube's own player.";
+    foot.textContent = CONFIG.aSide ? "The A-side is made live in your browser. The B-side plays through YouTube's own player."
+      : "My picks play through YouTube's own player. The songs belong to their artists.";
   }
   if (!embedded) foot.innerHTML += ' · <a href="../index.html" target="_blank" rel="noopener">Bill\'s site</a>';
 
+  if (!CONFIG.aSide) {
+    // B-side only: no channel buttons, nothing plays until a song is tapped.
+    document.querySelector(".channels").hidden = true;
+    setChannel(2);
+    $("freq").textContent = $("ch-label").textContent = "Bill's picks";
+    $("t-title").textContent = "Tap a song to play it";
+    return;
+  }
   render(); drawViz();
   // Opened from the site's Radio button: try to start right away.
   if (!embedded) setTimeout(function () {
