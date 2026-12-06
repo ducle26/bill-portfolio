@@ -93,14 +93,14 @@
 
 <script>
 /* ===================== Settings for Bill =====================
-   1. youtubeVideos: the B-side. YouTube video ids, in play order. The id is
-      the part after "v=" in a video's address. Keep this list the same as
-      PICKS in assets/js/site.js.
+   1. youtubePlaylist: the B-side. A YouTube playlist id, the part after
+      "list=" in its address. Keep it the same as PLAYLIST in
+      assets/js/site.js.
    2. The A-side tracks come from assets/audio/playlist.js. If that list is
       empty, the A-side plays the site's built-in music.
    ============================================================ */
 var CONFIG = {
-  youtubeVideos: ["XutKfAL7wx8", "IuyJKdTCrE4", "kldpcaGtnb8", "T-U3jBF-Fac", "9FMFzHt5v6s", "FpAItpyVLUg"],
+  youtubePlaylist: "PLFi08E4jN9Ic",
   // The A-side list lives in assets/audio/playlist.js, shared with the corner player.
   fieldTracks: (window.BL_TRACKS || []).map(function (t) { return { title: t.title, artist: t.artist, file: "../" + t.file, source: t.source }; })
 };
@@ -224,12 +224,12 @@ var CONFIG = {
     if (ch === 2) {
       stopAll();
       $("t-title").textContent = "Bill's picks";
-      $("t-artist").textContent = "My real favorites, played by YouTube";
+      $("t-artist").textContent = "My favorite Celine Dion songs, played by YouTube";
       var ui = $("yt-ui");
       if (!ui.firstChild) {
-        if (CONFIG.youtubeVideos.length) {
-          var f = document.createElement("iframe"), v = CONFIG.youtubeVideos;
-          f.src = "https://www.youtube-nocookie.com/embed/" + v[0] + "?playlist=" + v.slice(1).join(",") + "&loop=1&rel=0";
+        if (CONFIG.youtubePlaylist) {
+          var f = document.createElement("iframe");
+          f.src = "https://www.youtube-nocookie.com/embed/videoseries?list=" + CONFIG.youtubePlaylist + "&loop=1&rel=0";
           f.title = "Bill's YouTube playlist"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
           ui.appendChild(f);
         } else {

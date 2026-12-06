@@ -1208,3 +1208,23 @@ body.quarto-dark .tx { --tq0: #2F5C99; --tq1: #5B8FCF; --tq2: #A5CDF7; --tq3: #F
 .zoom-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; display: flex; align-items: center; padding: 12px; }
 .zoom-body img { display: block; width: 760px; max-width: none; height: auto; margin: auto; }
 @media (orientation: landscape) { .zoom-body img { width: max(760px, calc(100vw - 24px)); } }
+
+/* ---------- Off the clock (About page) ---------- */
+.otc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+.otc-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 1.1rem 1.1rem 1rem; border: 1px solid var(--grid-strong); background: var(--paper-3); color: var(--ink); text-align: left; font: inherit; transition: transform 0.2s ease, border-color 0.2s ease; }
+.otc-card::before { content: ""; position: absolute; top: -1px; left: -1px; width: 14px; height: 14px; border-top: 2px solid var(--orange); border-left: 2px solid var(--orange); }
+button.otc-card, .otc-music { cursor: pointer; }
+button.otc-card:hover, .otc-music-card:hover { transform: translateY(-2px); border-color: var(--ink); }
+.otc-music { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.otc-icon { width: 52px; height: 52px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 0.25rem; }
+.otc-icon .otc-steam { stroke: var(--orange); }
+.otc-icon .otc-label { fill: var(--orange); stroke: var(--orange); }
+.otc-music-card:hover .otc-icon, .otc-music:focus-visible .otc-icon { animation: otc-spin 3s linear infinite; }
+@keyframes otc-spin { to { transform: rotate(360deg); } }
+.otc-cap { font-size: 0.98rem; line-height: 1.4; }
+.otc-more { font-family: "Space Mono", monospace; font-size: 0.72rem; letter-spacing: 0.04em; color: var(--ink-2); }
+.otc-cta { margin-top: auto; padding-top: 0.4rem; font-family: "Space Mono", monospace; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--orange-ink); }
+.otc-food[aria-expanded="true"] .otc-cta { display: none; }
+.otc-yt { font-size: 0.82rem; margin-top: 0.35rem; }
+@media (max-width: 720px) { .otc-grid { grid-template-columns: 1fr; } .otc-card { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 0.9rem; } .otc-icon { width: 44px; height: 44px; margin: 0; } .otc-card > .label, .otc-music > .label { flex: 1; } .otc-cap, .otc-more, .otc-cta, .otc-yt { flex-basis: 100%; } .otc-music { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 0.9rem; } }
+@media (prefers-reduced-motion: reduce) { .otc-card { transition: none; } .otc-music-card:hover .otc-icon { animation: none; } }

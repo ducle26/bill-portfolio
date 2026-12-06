@@ -168,7 +168,7 @@
   // the music starts on the first click, and the player says so while it waits.
   // A-side: tracks listed in assets/audio/playlist.js, or the built-in music
   // (assets/js/field.js) when that list is empty. B-side: Bill's picks on YouTube.
-  var PICKS = ["XutKfAL7wx8", "IuyJKdTCrE4", "kldpcaGtnb8", "T-U3jBF-Fac", "9FMFzHt5v6s", "FpAItpyVLUg"]; // YouTube video ids, in play order
+  var PLAYLIST = "PLFi08E4jN9Ic"; // B-side: the YouTube playlist id, the part after "list=" in its address
   var DEFAULT_VOL = 38;
   var music = { backend: null, on: false, armed: false, saveTimer: null, side: "a", loading: null };
   var bc = null, myId = Math.random().toString(36).slice(2);
@@ -196,7 +196,7 @@
         '<div class="rp-ctl"><button type="button" data-act="prev" aria-label="Previous track">◀◀</button><button type="button" data-act="toggle" class="rp-play" aria-label="Play">▶</button><button type="button" data-act="next" aria-label="Next track">▶▶</button>' +
         '<label class="rp-vol"><span class="label">Vol</span><input type="range" id="rp-vol" min="0" max="100" step="1" value="' + DEFAULT_VOL + '" aria-label="Volume"></label></div>' +
         '<p class="rp-note" data-rp="a-note"></p></div>' +
-      '<div class="rp-b" hidden><div class="rp-yt"></div><p class="rp-note"><span data-rp="b-note">My real favorites, played by YouTube.</span> <a class="rp-pop" href="' + ROOT + 'radio/index.html" target="bill-radio">Pop out ↗</a></p></div>' +
+      '<div class="rp-b" hidden><div class="rp-yt"></div><p class="rp-note"><span data-rp="b-note">My favorite Celine Dion songs, played by YouTube.</span> <a class="rp-pop" href="' + ROOT + 'radio/index.html" target="bill-radio">Pop out ↗</a></p></div>' +
     "</div>";
   document.body.appendChild(rp);
   var musicBtn = rp.querySelector(".rp-deck"), rpMore = rp.querySelector(".rp-more"), rpPanel = rp.querySelector(".rp-panel");
@@ -361,7 +361,7 @@
       stopMusic(0.4);
       if (!yt.firstChild) {
         var f = document.createElement("iframe");
-        f.src = "https://www.youtube-nocookie.com/embed/" + PICKS[0] + "?playlist=" + PICKS.slice(1).join(",") + "&loop=1&rel=0";
+        f.src = "https://www.youtube-nocookie.com/embed/videoseries?list=" + PLAYLIST + "&loop=1&rel=0";
         f.title = "Bill's picks on YouTube"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
         yt.appendChild(f);
       }
@@ -390,6 +390,16 @@
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !rpPanel.hidden) openPanel(false); });
   if (bc) bc.onmessage = function (ev) { if (ev.data && ev.data.type === "playing" && ev.data.id !== myId) stopMusic(0.6); };
+  // About page "Off the clock" cards: the music card opens the B-side, the food card shows the menu.
+  document.querySelectorAll("[data-otc-music]").forEach(function (b) {
+    b.addEventListener("click", function () { openPanel(true); setSide("b"); });
+  });
+  document.querySelectorAll(".otc-food").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var open = b.getAttribute("aria-expanded") !== "true", more = b.querySelector(".otc-more");
+      b.setAttribute("aria-expanded", open ? "true" : "false"); if (more) more.hidden = !open;
+    });
+  });
   window.addEventListener("pagehide", function () { savePos(music.on); });
   // Start from a real click (the entrance choice on the home page).
   function startFromClick(withSound) {
