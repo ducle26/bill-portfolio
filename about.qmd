@@ -62,7 +62,7 @@ pagetitle: "About · Duc (Bill) Le"
       <span class="otc-cap">On repeat: Celine Dion and a mixed bag.</span>
       <span class="otc-cta">▶ Play on the record player</span>
     </button>
-    <a class="otc-yt" href="https://www.youtube.com/playlist?list=PLFi08E4jN9Ic" target="_blank" rel="noopener">Open on YouTube ↗</a>
+    <a class="otc-yt" href="https://music.youtube.com/playlist?list=PLFi08E4jN9Ic" target="_blank" rel="noopener">Open in YouTube Music ↗</a>
   </div>
 </div>
 ```
