@@ -384,9 +384,15 @@
               if (bc) bc.postMessage({ type: "playing", id: myId });
               if (t && rpPanel.hidden) showNow("♪ " + t.title);
             },
-            onState: function (on) { music.bOn = on; updateMusicUi(); }
+            onState: function (on, code) {
+              music.bOn = on; updateMusicUi();
+              // The visitor paused mini Bill's clip themselves: he stops singing too.
+              if (!on && code === 2 && music.climax && !music.climax.fading) music.climax.cancel("paused");
+            },
+            onPick: function () { if (music.climax) music.climax.cancel("picked"); }
           });
           if (music.bPlayOnMount) { music.bPlayOnMount = false; music.bside.toggle(); }
+          if (music.onMount) { var then = music.onMount; music.onMount = null; then(); }
         };
         if (window.BLBside) mountB(); else loadScript(ROOT + "assets/audio/bside.js", mountB);
       }
@@ -443,6 +449,34 @@
   if (!gate) setTimeout(tryAutoplay, readPos().on ? 150 : 2500);
   BL.music = {
     stop: stopMusic, isOn: function () { return music.on || music.bOn; }, prefOn: musicPref,
+    // Mini Bill's song: play part of a B-side song (by YouTube id) on the record player,
+    // from `start` seconds for `length` seconds, then fade out and call onEnd.
+    // Returns { stop } so he can cut it short.
+    climax: function (id, start, length, onEnd) {
+      var c = { fading: false, timer: null, dead: false };
+      // reason: "done" (played through), "stopped" (mini Bill pressed again),
+      // "paused" or "picked" (the visitor paused or chose another song: their music carries on).
+      function finish(reason) {
+        if (music.climax === c) music.climax = null;
+        if (reason === "done" || reason === "stopped") openPanel(false);
+        if (onEnd) { var f = onEnd; onEnd = null; f(reason); }
+      }
+      function end(ms, reason) {
+        if (c.dead) return; c.dead = true; clearTimeout(c.timer); c.fading = true;
+        if (music.bside) music.bside.fadeOut(ms, function () { finish(reason); }); else finish(reason);
+      }
+      c.cancel = function (reason) { if (c.dead) return; c.dead = true; clearTimeout(c.timer); finish(reason); };
+      function go() {
+        if (c.dead || !music.bside) return;
+        var i = music.bside.indexOf(id); if (i < 0) i = 0;
+        music.climax = c;
+        music.bside.playFrom(i, start);
+        c.timer = setTimeout(function () { end(1800, "done"); }, length * 1000);
+      }
+      openPanel(true); setSide("b");
+      if (music.bside) go(); else music.onMount = go;
+      return { stop: function () { onEnd = null; end(500, "stopped"); } };
+    },
     // Turn the music down while mini Bill sings, then back up. The B-side pauses instead.
     duck: function (down) {
       if (music.backend && music.on) music.backend.setVolume(getVol() / 100 * (down ? 0.15 : 1));

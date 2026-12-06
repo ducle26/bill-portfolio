@@ -59,8 +59,9 @@ window.BL_BSIDE = [
 
 /* The B-side player: a YouTube player with Bill's track list under it.
    BLBside.mount(element, { onPlay: fn, onState: fn }) builds it and returns
-   { play(i), toggle(), isPlaying(), pause(), destroy() }.
-   onPlay(track) runs each time a song starts; onState(playing) on every play or pause. */
+   { play(i), playFrom(i, seconds), fadeOut(ms, done), toggle(), isPlaying(), pause(), destroy() }.
+   onPlay(track) runs each time a song starts; onState(playing, code) on every play or pause;
+   onPick() when the visitor taps a song in the list. */
 (function () {
   if (window.BLBside) return;
   var apiWaiters = null;
@@ -95,7 +96,7 @@ window.BL_BSIDE = [
 
   function mount(el, opts) {
     opts = opts || {};
-    var tracks = window.BL_BSIDE || [], player = null, ready = false, wanted = null, current = -1, dead = false, playing = false, started = false;
+    var tracks = window.BL_BSIDE || [], player = null, ready = false, wanted = null, current = -1, dead = false, playing = false, started = false, wantedAt = 0, fadeT = null;
     addStyle();
     el.innerHTML = '<div class="bs-frame"><div></div></div><p class="bs-hint">Tap a song to play it</p><ol class="bs-list">' +
       tracks.map(function (t, i) {
@@ -109,12 +110,15 @@ window.BL_BSIDE = [
       var b = buttons[i];
       if (b) { var top = b.parentNode.offsetTop, h = list.clientHeight; if (top < list.scrollTop || top > list.scrollTop + h - 40) list.scrollTop = Math.max(0, top - h / 3); }
     }
-    function play(i) {
+    function play(i, at) {
       mark(i); started = true;
-      if (ready) player.playVideoAt(i); else wanted = i;
+      clearInterval(fadeT); if (ready) try { player.setVolume(100); } catch (e) {}
+      if (!ready) { wanted = i; wantedAt = at || 0; return; }
+      if (at) player.loadPlaylist(tracks.map(function (t) { return t.id; }), i, at);
+      else player.playVideoAt(i);
     }
     list.addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-i]"); if (b) play(+b.dataset.i);
+      var b = e.target.closest("button[data-i]"); if (b) { if (opts.onPick) opts.onPick(); play(+b.dataset.i, 0); }
     });
     withApi(function () {
       if (dead || !tracks.length) return;
@@ -123,13 +127,13 @@ window.BL_BSIDE = [
         videoId: tracks[0].id,
         playerVars: { playlist: tracks.slice(1).map(function (t) { return t.id; }).join(","), loop: 1, rel: 0, playsinline: 1 },
         events: {
-          onReady: function () { ready = true; if (wanted != null) { player.playVideoAt(wanted); wanted = null; } },
+          onReady: function () { ready = true; if (wanted != null) { var w = wanted; wanted = null; play(w, wantedAt); } },
           onStateChange: function (ev) {
             var i = player.getPlaylistIndex ? player.getPlaylistIndex() : -1;
             if (i >= 0) mark(i);
             var now = ev.data === window.YT.PlayerState.PLAYING || ev.data === window.YT.PlayerState.BUFFERING;
             if (ev.data === window.YT.PlayerState.PLAYING) { started = true; if (opts.onPlay) opts.onPlay(tracks[i] || null); }
-            if (now !== playing) { playing = now; if (opts.onState) opts.onState(playing); }
+            if (now !== playing || ev.data === window.YT.PlayerState.PAUSED) { playing = now; if (opts.onState) opts.onState(playing, ev.data); }
           },
           // A song that won't play here (blocked by its owner or removed): move on to the next one.
           onError: function () { if (player && player.nextVideo) player.nextVideo(); }
@@ -137,15 +141,28 @@ window.BL_BSIDE = [
       });
     });
     return {
-      play: play,
+      play: function (i) { play(i, 0); },
+      // Start a song partway in, e.g. at its chorus.
+      playFrom: function (i, seconds) { play(i, seconds); },
+      // Turn the volume down over ms, pause, then set the volume back for next time.
+      fadeOut: function (ms, done) {
+        clearInterval(fadeT);
+        if (!ready || !playing) { if (done) done(); return; }
+        var steps = Math.max(1, Math.round((ms || 1500) / 100)), n = 0;
+        fadeT = setInterval(function () {
+          n++; try { player.setVolume(Math.max(0, 100 - (100 * n) / steps)); } catch (e) {}
+          if (n >= steps) { clearInterval(fadeT); try { player.pauseVideo(); player.setVolume(100); } catch (e) {} if (done) done(); }
+        }, 100);
+      },
+      indexOf: function (id) { for (var k = 0; k < tracks.length; k++) if (tracks[k].id === id) return k; return -1; },
       isPlaying: function () { return playing || (wanted != null); },
       toggle: function () {
         if (playing) { try { player.pauseVideo(); } catch (e) {} return; }
-        if (!started || !ready) { play(current >= 0 ? current : 0); return; }
+        if (!started || !ready) { play(current >= 0 ? current : 0, 0); return; }
         try { player.playVideo(); } catch (e) {}
       },
       pause: function () { try { if (ready) player.pauseVideo(); } catch (e) {} },
-      destroy: function () { dead = true; try { if (player && player.destroy) player.destroy(); } catch (e) {} el.innerHTML = ""; }
+      destroy: function () { dead = true; clearInterval(fadeT); try { if (player && player.destroy) player.destroy(); } catch (e) {} el.innerHTML = ""; }
     };
   }
   window.BLBside = { mount: mount };

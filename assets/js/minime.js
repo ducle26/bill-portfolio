@@ -5,8 +5,9 @@
    - Game page: when a game starts he hops up to the driller's seat on top of the game
      frame and works the lever as you steer.
    - Point at him with a mouse and he sits down and grins.
-   - Press him and he sings a short tune. The tune and words are written for this site;
-     the first line is a nod to the 1923 song "Yes! We Have No Bananas".
+   - Press him and he sings along to the climax of "My Heart Will Go On": the real recording
+     plays on the record player (B-side) from 3:19 for about 25 seconds, then fades out.
+     His older banana tune (a nod to the 1923 song "Yes! We Have No Bananas") is archived below.
    - With "reduce motion" on, he stays on the record player and does not hop. */
 (function () {
   "use strict";
@@ -209,6 +210,12 @@
   }
   var barMq = window.matchMedia("(max-width: 1199.98px)");   // phones and tablets: he rides in the bottom bar
   function perchPoint() {
+    // While he sings, the record player's panel is open: he stands on its top edge, right side.
+    var pnl = player.querySelector(".rp-panel");
+    if (state.singing && pnl && !pnl.hidden) {
+      var pr = pnl.getBoundingClientRect(), s2 = size();
+      return { x: pr.right - s2.w / 2 - 12, y: pr.top + 1 };
+    }
     var r = player.querySelector(".rp-deck").getBoundingClientRect();
     if (barMq.matches) {
       var more = player.querySelector(".rp-more").getBoundingClientRect(), sz = size();
@@ -376,7 +383,7 @@
   // The record player's panel opens right where he sits: step aside while it is open.
   var panel = player.querySelector(".rp-panel");
   if (panel && "MutationObserver" in window) {
-    new MutationObserver(function () { mm.classList.toggle("aside", !panel.hidden && state.mode === "perch"); })
+    new MutationObserver(function () { mm.classList.toggle("aside", !panel.hidden && state.mode === "perch" && !state.singing); if (state.ready && !state.hopping) settle(); })
       .observe(panel, { attributes: true, attributeFilter: ["hidden"] });
   }
 
@@ -462,7 +469,36 @@
       showBubble("Bananas: on order. ETA soon.", null, 3200);
     } else { clearTimeout(state.bubbleTimer); bubble.classList.remove("show"); }
   }
+  /* ---------- His song now: the climax of "My Heart Will Go On" ---------- */
+  // Press him and the real recording plays on the record player from the build into the
+  // key change, while he sings along. Press him again to stop. The banana tune above is
+  // archived: set BANANAS to true to bring it back.
+  var BANANAS = false;
+  var CLIMAX = { id: "gfTk-0qSMaY", start: 199, length: 25 }; // 3:19, the build; key change hits at 3:23
+  var clip = null;
+  function endClimax(reason) {
+    var c = clip, wave = reason === "done"; clip = null;
+    if (c) c.stop();
+    state.singing = false; svg.classList.remove("sing");
+    var pnl = player.querySelector(".rp-panel");
+    mm.classList.toggle("aside", !!pnl && !pnl.hidden && state.mode === "perch");
+    if (state.ready && !state.hopping) settle();
+    btn.setAttribute("aria-pressed", "false");
+    if (wave) {
+      svg.classList.add("wave"); setTimeout(function () { svg.classList.remove("wave"); }, 1500);
+      showBubble("That one gets me every time.", null, 3200);
+    } else { clearTimeout(state.bubbleTimer); bubble.classList.remove("show"); }
+  }
+  function singClimax() {
+    if (state.singing) { endClimax("stopped"); return; }
+    if (document.body.classList.contains("playing")) return; // he is busy drilling
+    if (!BL.music || !BL.music.climax) return;
+    state.singing = true; svg.classList.add("sing"); btn.setAttribute("aria-pressed", "true");
+    clip = BL.music.climax(CLIMAX.id, CLIMAX.start, CLIMAX.length, function (reason) { clip = null; endClimax(reason); });
+    setTimeout(function () { if (state.singing) { settle(); showBubble("♪ My Heart Will Go On · Céline Dion", null, 0, true); } }, 80);
+  }
   function sing() {
+    if (!BANANAS) { singClimax(); return; }
     if (state.singing) { stopSong(false); return; }
     if (document.body.classList.contains("playing")) return; // he is busy drilling
     state.singing = true; svg.classList.add("sing"); btn.setAttribute("aria-pressed", "true");
