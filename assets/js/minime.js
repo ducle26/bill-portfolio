@@ -5,9 +5,8 @@
    - Game page: when a game starts he hops up to the driller's seat on top of the game
      frame and works the lever as you steer.
    - Point at him with a mouse and he sits down and grins.
-   - Press him (or the turntable) and he sings along to the
-     site's song file (an excerpt of "Embers to Thunder" by MoonpetalMedia, from Pixabay),
-     lip-syncing and acting it out. Nothing pops up.
+   - Press him and he sings along to the site's song file (the ending of "Left It All for
+     This" by alanajordan, from Pixabay), lip-syncing and acting it out. Nothing pops up.
      His older banana tune (a nod to the 1923 song "Yes! We Have No Bananas") is archived below.
    - With "reduce motion" on, he stays on the record player and does not hop. */
 (function () {
@@ -501,9 +500,9 @@
     } else { clearTimeout(state.bubbleTimer); bubble.classList.remove("show"); }
   }
   /* ---------- His song, sung from a file on this site ---------- */
-  // Press him (or the turntable) and he sings assets/audio/minibill-song.mp3: a 44-second
-  // excerpt (1:33 to 2:17) of "Embers to Thunder" by MoonpetalMedia, a wordless vocal piece
-  // from Pixabay, free to use under the Pixabay Content License. Nothing pops up.
+  // Press him and he sings assets/audio/minibill-song.mp3: the last 47 seconds (2:27 to the
+  // end) of "Left It All for This" by alanajordan, from Pixabay, free to use under the Pixabay
+  // Content License. The background music pauses while he sings. Nothing pops up.
   // minibill-song.json drives him: "mouth" is how open his mouth is every 50 ms (0-9),
   // "acts" are the song's parts (soft, chorus, drop, build, peak), "bursts" are the big
   // moments that get a burst of notes. Press him again to stop.
@@ -546,6 +545,7 @@
     try { au.pause(); } catch (e) {}
     setAct(""); svg.classList.remove("burst", "lip", "mclosed", "inhale");
     if (BL.music && BL.music.spin) BL.music.spin(false);
+    if (BL.music && BL.music.resume) setTimeout(BL.music.resume, bow ? 1600 : 200);   // background music comes back
     var done = function () { svg.classList.remove("bow", "sing"); state.singing = false; btn.setAttribute("aria-pressed", "false"); };
     if (bow) { svg.classList.add("bow"); setTimeout(done, 1600); } else done();
   }

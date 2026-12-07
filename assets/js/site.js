@@ -175,6 +175,52 @@
   // presses the record player or the music card on the About page.
   var A_SIDE = false;
   var music = { backend: null, on: false, armed: false, saveTimer: null, side: A_SIDE ? "a" : "b", loading: null, bside: null, bOn: false, bPlayOnMount: false };
+  /* ---------- Background music: "Embers to Thunder" (MoonpetalMedia, Pixabay), looping ---------- */
+  // Starts when a page opens, or on the visitor's first tap where the browser holds sound back
+  // until then. Loops, picks up where it left off on the next page, and stays off for the rest
+  // of the visit once someone turns it off with the turntable. Mini Bill's song pauses it.
+  var BG_SRC = ROOT + "assets/audio/bg-embers.mp3", BG_VOL = 0.38;
+  var bg = { el: null, on: false, held: false, fadeT: null, armed: false };
+  function bgEl() {
+    if (bg.el) return bg.el;
+    var a = new Audio(BG_SRC); a.loop = true; a.preload = "auto"; a.volume = 0;
+    a.addEventListener("play", function () { bg.on = true; updateMusicUi(); if (bc) bc.postMessage({ type: "playing", id: myId }); });
+    a.addEventListener("pause", function () { bg.on = false; updateMusicUi(); });
+    var pos = +store.get("bl-bg-pos", true) || 0;
+    if (pos) a.addEventListener("loadedmetadata", function () { try { a.currentTime = pos % (a.duration || 1e9); } catch (e) {} }, { once: true });
+    bg.el = a; return a;
+  }
+  function bgFade(to, sec, done) {
+    var a = bgEl(); clearInterval(bg.fadeT);
+    var from = a.volume, steps = Math.max(1, Math.round(sec * 20)), n = 0;
+    bg.fadeT = setInterval(function () {
+      n++; a.volume = Math.max(0, Math.min(1, from + (to - from) * n / steps));
+      if (n >= steps) { clearInterval(bg.fadeT); if (done) done(); }
+    }, 50);
+  }
+  function bgPlay(fade) {
+    var a = bgEl(), p;
+    try { p = a.play(); } catch (e) { return Promise.resolve(false); }
+    return Promise.resolve(p).then(function () { bgFade(BG_VOL, fade == null ? 2 : fade); return true; }, function () { return false; });
+  }
+  function bgPause(fade, done) {
+    if (!bg.el || bg.el.paused) { if (done) done(); return; }
+    bgFade(0, fade == null ? 0.6 : fade, function () { bg.el.pause(); if (done) done(); });
+  }
+  function bgArm() {   // the browser wants a tap first: start on the first one
+    if (bg.armed) return; bg.armed = true;
+    var evs = ["pointerdown", "keydown", "touchstart"];
+    var off = function () { bg.armed = false; evs.forEach(function (t) { document.removeEventListener(t, go, true); }); };
+    var go = function (e) {
+      if (e && e.target && e.target.closest && e.target.closest("#mini-me, .record-player")) return; // those handle themselves
+      off();
+      if (musicPref() && !bg.held && !bg.on) bgPlay(1.5);
+    };
+    evs.forEach(function (t) { document.addEventListener(t, go, true); });
+  }
+  function bgAuto() { if (!musicPref() || bg.held) return; bgPlay(2).then(function (ok) { if (!ok) bgArm(); }); }
+  window.addEventListener("pagehide", function () { if (bg.el) store.set("bl-bg-pos", String(bg.el.currentTime || 0), true); });
+
   var bc = null, myId = Math.random().toString(36).slice(2);
   try { bc = new BroadcastChannel("bill-radio"); } catch (e) {}
 
@@ -203,7 +249,7 @@
       '<div class="rp-b" hidden><div class="rp-yt"></div><p class="rp-note"><span data-rp="b-note">Celine Dion and a mixed bag, played by YouTube.</span></p><a class="rp-pop" href="' + ROOT + 'radio/index.html" target="bill-radio">Pop out ↗<span>keeps playing while you browse</span></a></div>' +
     "</div>";
   document.body.appendChild(rp);
-  if (!A_SIDE) { rp.classList.add("b-only", "stage"); rp.querySelector(".rp-deck").setAttribute("aria-label", "Play mini Bill's song"); }
+  if (!A_SIDE) { rp.classList.add("b-only", "stage"); rp.querySelector(".rp-deck").setAttribute("aria-label", "Play or pause the music"); }
   var musicBtn = rp.querySelector(".rp-deck"), rpMore = rp.querySelector(".rp-more"), rpPanel = rp.querySelector(".rp-panel");
   var rpNow = rp.querySelector(".rp-now"), rpVol = rp.querySelector("#rp-vol"), nowTimer = null;
 
@@ -292,10 +338,10 @@
     clearTimeout(nowTimer); nowTimer = setTimeout(function () { rpNow.classList.remove("show"); }, text ? 7000 : 5000);
   }
   function updateMusicUi() {
-    rp.classList.toggle("on", music.on || music.bOn || music.mOn);
+    rp.classList.toggle("on", music.on || music.bOn || music.mOn || bg.on);
     rp.classList.toggle("waiting", music.armed && !music.on);
-    musicBtn.setAttribute("aria-pressed", music.on || music.bOn || music.mOn ? "true" : "false");
-    if (!A_SIDE) musicBtn.title = music.mOn ? "Stop mini Bill's song" : "Mini Bill's song";
+    musicBtn.setAttribute("aria-pressed", music.on || music.bOn || music.mOn || bg.on ? "true" : "false");
+    if (!A_SIDE) musicBtn.title = music.mOn ? "Stop mini Bill's song" : bg.on ? "Pause the music" : "Play the music";
     if (!music.backend) return;
     var st = music.backend.state(), total = music.backend.tracks.length;
     musicBtn.title = music.on ? "Now playing: " + st.title + ". Press to pause." : "Play music";
@@ -356,8 +402,14 @@
     if (toggle || !music.bside.isPlaying()) music.bside.toggle();
   }
   function toggleMusic() {
-    // With the A-side archived and no playlist, the turntable is mini Bill's stage: it starts his song.
-    if (!A_SIDE) { if (window.BL && BL.mini && BL.mini.sing) BL.mini.sing(); return; }
+    // With the A-side archived, the turntable switches the background music on and off.
+    // While mini Bill sings, it stops his song instead.
+    if (!A_SIDE) {
+      if (music.mOn) { if (window.BL && BL.mini && BL.mini.sing) BL.mini.sing(); return; }
+      if (bg.on) { setPref(false); bgPause(0.5); }
+      else { setPref(true); bg.held = false; bgPlay(1.2); }
+      return;
+    }
     ensureBackend(function () {
       if (music.on) { stopMusic(0.5); setPref(false); }
       else { setSide("a"); setPref(true); startMusic(1.2); }
@@ -426,7 +478,7 @@
     if (!w) window.location.href = this.href;
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !rpPanel.hidden) openPanel(false); });
-  if (bc) bc.onmessage = function (ev) { if (ev.data && ev.data.type === "playing" && ev.data.id !== myId) { stopMusic(0.6); if (music.bside) music.bside.pause(); } };
+  if (bc) bc.onmessage = function (ev) { if (ev.data && ev.data.type === "playing" && ev.data.id !== myId) { stopMusic(0.6); if (music.bside) music.bside.pause(); bgPause(0.6); } };
   // About page "Off the clock" cards: the music card opens the B-side, the food card shows the menu.
   document.querySelectorAll("[data-otc-music]").forEach(function (b) {
     b.addEventListener("click", function () { playB(false); });
@@ -449,10 +501,12 @@
   // home page, the entrance choice starts it instead.
   var gate = document.getElementById("picker") && !store.get("bl-visitor", true);
   if (!gate) setTimeout(tryAutoplay, readPos().on ? 150 : 2500);
+  if (!A_SIDE) { if (gate) bgArm(); else setTimeout(bgAuto, 300); }
   BL.music = {
-    stop: stopMusic, isOn: function () { return music.on || music.bOn; }, prefOn: musicPref,
-    // Mini Bill's song: hush the record player, and spin its disc while he sings.
-    quiet: function () { stopMusic(0.4); if (music.bside) music.bside.pause(); },
+    stop: stopMusic, isOn: function () { return music.on || music.bOn || bg.on; }, prefOn: musicPref,
+    // Mini Bill's song: hush the music, spin the disc while he sings, then bring the music back.
+    quiet: function () { stopMusic(0.4); if (music.bside) music.bside.pause(); if (bg.on) { bg.held = true; bgPause(0.5); } },
+    resume: function () { if (bg.held) { bg.held = false; if (musicPref()) bgPlay(1.5); } },
     spin: function (on) { music.mOn = !!on; updateMusicUi(); },
     // Mini Bill's song: play part of a B-side song (by YouTube id) on the record player,
     // from `start` seconds for `length` seconds, then fade out and call onEnd.
