@@ -202,6 +202,14 @@
   bubble.innerHTML = '<span class="mm-say"></span><a class="mm-go" hidden></a>' +
     '<button type="button" class="mm-x" aria-label="Stop the tour">×</button>';
   document.body.appendChild(mm); document.body.appendChild(bubble);
+  // A little note over his head until someone makes him sing (once per visit).
+  var hint = document.createElement("span");
+  hint.className = "mm-hint"; hint.setAttribute("aria-hidden", "true"); hint.textContent = "tap me, I sing! \u266A hehe";
+  mm.appendChild(hint);
+  try { if (sessionStorage.getItem("bl-mm-sang")) mm.classList.add("sang"); } catch (e) {}
+  // Hide the note whenever his speech bubble is showing, however it was opened or closed.
+  new MutationObserver(function () { mm.classList.toggle("talking", bubble.classList.contains("show")); })
+    .observe(bubble, { attributes: true, attributeFilter: ["class"] });
   var btn = mm.querySelector(".mm-btn"), svg = mm.querySelector("svg"), shadow = mm.querySelector(".mm-shadow");
   var sayEl = bubble.querySelector(".mm-say"), goEl = bubble.querySelector(".mm-go"), xEl = bubble.querySelector(".mm-x");
 
@@ -355,12 +363,12 @@
     else { goEl.hidden = true; goEl.removeAttribute("href"); }
     xEl.hidden = !!song;
     bubble.classList.toggle("song", !!song);
-    bubble.classList.add("show"); placeBubble();
+    bubble.classList.add("show"); mm.classList.add("talking"); placeBubble();
     if (ms) state.bubbleTimer = setTimeout(function () { hideBubble(); }, ms);
   }
   function hideBubble() {
     if (state.singing) return; // the song keeps its line while he moves
-    clearTimeout(state.bubbleTimer); bubble.classList.remove("show");
+    clearTimeout(state.bubbleTimer); bubble.classList.remove("show"); mm.classList.remove("talking");
   }
   function speak(s) {
     if (quiet || state.singing || s.said) return;
@@ -554,7 +562,8 @@
     song.audio = au; song.bi = 0; loadCue();
     state.singing = true; btn.setAttribute("aria-pressed", "true");
     svg.classList.add("sing", "lip", "mclosed");
-    clearTimeout(state.bubbleTimer); bubble.classList.remove("show");
+    clearTimeout(state.bubbleTimer); bubble.classList.remove("show"); mm.classList.remove("talking");
+    mm.classList.add("sang"); try { sessionStorage.setItem("bl-mm-sang", "1"); } catch (e) {}
     if (BL.music) { if (BL.music.quiet) BL.music.quiet(); if (BL.music.spin) BL.music.spin(true); }
     au.addEventListener("ended", function () { if (song.audio === au) endSong(true); });
     au.addEventListener("error", function () { if (song.audio === au) endSong(false); });

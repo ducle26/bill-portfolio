@@ -1239,3 +1239,20 @@ button.otc-card:hover, .otc-music-card:hover { transform: translateY(-2px); bord
 .record-player.stage .rp-more, .record-player.stage .rp-panel { display: none !important; }
 a.otc-card { text-decoration: none; color: var(--ink); }
 a.otc-card:hover { transform: translateY(-2px); border-color: var(--ink); }
+
+/* Mini Bill's note: "tap me, I sing!" until he has sung once this visit */
+.mm-hint {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; --hx: -50%;
+  white-space: nowrap; pointer-events: none;
+  font-family: "Space Mono", monospace; font-size: 0.62rem; letter-spacing: 0.02em; line-height: 1.2;
+  color: var(--orange-ink); background: var(--paper); border: 1px dashed var(--orange); border-radius: 10px; padding: 2px 7px;
+  transform: translateX(var(--hx)) rotate(-4deg);
+  animation: mm-hint-bob 2.4s ease-in-out infinite; transition: opacity 0.3s ease;
+}
+.mm.talking .mm-hint, .mm.sang .mm-hint, body.playing .mm-hint { opacity: 0; animation: none; }
+@keyframes mm-hint-bob {
+  0%, 100% { transform: translateX(var(--hx)) rotate(-4deg) translateY(0); }
+  50% { transform: translateX(var(--hx)) rotate(-2deg) translateY(-3px); }
+}
+@media (max-width: 1199.98px) { .mm-hint { --hx: -18%; } }
+@media (prefers-reduced-motion: reduce) { .mm-hint { animation: none; } }
