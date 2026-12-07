@@ -5,8 +5,9 @@
    - Game page: when a game starts he hops up to the driller's seat on top of the game
      frame and works the lever as you steer.
    - Point at him with a mouse and he sits down and grins.
-   - Press him and he sings along to the climax of "My Heart Will Go On": the real recording
-     plays on the record player (B-side) from 3:19 for about 25 seconds, then fades out.
+   - Press him (or the turntable) and he sings along to the
+     site's song file (an excerpt of "Embers to Thunder" by MoonpetalMedia, from Pixabay),
+     lip-syncing and acting it out. Nothing pops up.
      His older banana tune (a nod to the 1923 song "Yes! We Have No Bananas") is archived below.
    - With "reduce motion" on, he stays on the record player and does not hop. */
 (function () {
@@ -55,6 +56,40 @@
     '.sing .mm-head{animation:mm-bob .76s ease-in-out infinite}' +
     '.sing .mm-note{animation:mm-float 1.5s ease-out infinite}' +
     '.sing .mm-note.n2{animation-delay:.5s}.sing .mm-note.n3{animation-delay:1s}' +
+    // acting while he sings (act-* classes follow the song's parts)
+    '.act-soft .mm-eye,.act-build .mm-eye,.act-peak .mm-eye,.bow .mm-eye{opacity:0}' +
+    '.act-soft .mm-happy,.act-build .mm-happy,.act-peak .mm-happy,.bow .mm-happy{opacity:1}' +
+    '.act-soft .mm-sitg{animation:mm-sway 2.6s ease-in-out infinite}' +
+    '.act-soft .mm-arm-r{transform:rotate(-18deg)}' +
+    '.act-build .mm-arm-r{transform:rotate(-62deg)}' +
+    '.act-soft .mm-note{animation-duration:2.4s}' +
+    '.act-chorus .mm-sitg{animation:mm-sway2 1.5s ease-in-out infinite}' +
+    '.act-chorus .mm-arm-r{transform:rotate(-38deg)}' +
+    '.act-build .mm-sitg{transform:rotate(-3deg) translateY(1px);transition:transform 1.2s ease}' +
+    '.act-build .mm-o{animation-duration:.9s}' +
+    '.act-peak .mm-arm-r{transform:rotate(-105deg)}' +
+    '.act-peak .mm-arm-l{transform:rotate(55deg)}' +
+    '.act-peak .mm-head{animation:mm-belt 1.1s ease-in-out infinite}' +
+    '.act-peak .mm-o{animation:mm-mouth2 .55s ease-in-out infinite}' +
+    '.act-peak .mm-sitg{animation:mm-sway2 2.2s ease-in-out infinite}' +
+    '.act-peak .mm-note{animation-duration:1s}' +
+    '.burst .mm-note{animation:mm-burst .9s ease-out 3}' +
+    '.bow .mm-sitg{animation:none;transform:translateY(2px);transition:transform .5s ease}' +
+    '.bow .mm-head{animation:none;transform:translateY(5px)}' +
+    '.bow .mm-o,.bow .mm-note{opacity:0;animation:none}.bow .mm-smile{opacity:1}' +
+    // lip sync and the song's quiet moments
+    '.lip .mm-o{animation:none!important;transform:scale(var(--mx,.6),var(--my,.3));transition:transform 60ms linear}' +
+    '.lip.act-peak .mm-o{transform:scale(calc(var(--mx,.6)*1.15),calc(var(--my,.3)*1.2))}' +
+    '.lip.mclosed .mm-o{opacity:0}.lip.mclosed .mm-smile{opacity:1}' +
+    '.act-drop .mm-eye{opacity:0}.act-drop .mm-happy{opacity:1}' +
+    '.act-drop .mm-head{animation:none;transform:translateY(3px) rotate(2deg);transition:transform .8s ease}' +
+    '.act-drop .mm-sitg{animation:none}' +
+    '.inhale .mm-sitg{animation:none;transform:translateY(-1.5px);transition:transform .25s ease}' +
+    '@keyframes mm-sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}' +
+    '@keyframes mm-sway2{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}' +
+    '@keyframes mm-belt{0%,100%{transform:rotate(-6deg) translateY(-1px)}50%{transform:rotate(-2deg) translateY(-2px)}}' +
+    '@keyframes mm-mouth2{0%,100%{transform:scale(1.3,1.35)}50%{transform:scale(1,1.05)}}' +
+    '@keyframes mm-burst{0%{opacity:0;transform:translateY(0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1.6)}}' +
     '@keyframes mm-breathe{50%{transform:scaleY(1.018)}}' +
     '@keyframes mm-tilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}' +
     '@keyframes mm-blink{0%,92%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}}' +
@@ -162,7 +197,7 @@
   var mm = document.createElement("div");
   mm.id = "mini-me"; mm.className = "mm";
   mm.innerHTML = '<span class="mm-shadow" aria-hidden="true"></span>' +
-    '<button type="button" class="mm-btn" aria-label="Mini Bill, the site guide. Press for a short song.">' + SVG + "</button>";
+    '<button type="button" class="mm-btn" aria-label="Mini Bill, the site guide. Press him to hear him sing.">' + SVG + "</button>";
   var bubble = document.createElement("div");
   bubble.className = "mm-bubble"; bubble.setAttribute("role", "status"); bubble.setAttribute("aria-live", "polite");
   bubble.innerHTML = '<span class="mm-say"></span><a class="mm-go" hidden></a>' +
@@ -210,16 +245,12 @@
   }
   var barMq = window.matchMedia("(max-width: 1199.98px)");   // phones and tablets: he rides in the bottom bar
   function perchPoint() {
-    // While he sings, the record player's panel is open: he stands on its top edge, right side.
-    var pnl = player.querySelector(".rp-panel");
-    if (state.singing && pnl && !pnl.hidden) {
-      var pr = pnl.getBoundingClientRect(), s2 = size();
-      return { x: pr.right - s2.w / 2 - 12, y: pr.top + 1 };
-    }
     var r = player.querySelector(".rp-deck").getBoundingClientRect();
     if (barMq.matches) {
+      // In the bottom bar he stands beside the turntable (beside its menu button, when it shows).
       var more = player.querySelector(".rp-more").getBoundingClientRect(), sz = size();
-      return { x: more.right + 12 + sz.w / 2, y: r.bottom + 2 };
+      var edge = more.width ? more.right : r.right;
+      return { x: edge + 12 + sz.w / 2, y: r.bottom + 2 };
     }
     return { x: r.left + r.width * 0.36, y: r.top + r.height * 0.045 };
   }
@@ -469,36 +500,84 @@
       showBubble("Bananas: on order. ETA soon.", null, 3200);
     } else { clearTimeout(state.bubbleTimer); bubble.classList.remove("show"); }
   }
-  /* ---------- His song now: the climax of "My Heart Will Go On" ---------- */
-  // Press him and the real recording plays on the record player from the build into the
-  // key change, while he sings along. Press him again to stop. The banana tune above is
-  // archived: set BANANAS to true to bring it back.
+  /* ---------- His song, sung from a file on this site ---------- */
+  // Press him (or the turntable) and he sings assets/audio/minibill-song.mp3: a 44-second
+  // excerpt (1:33 to 2:17) of "Embers to Thunder" by MoonpetalMedia, a wordless vocal piece
+  // from Pixabay, free to use under the Pixabay Content License. Nothing pops up.
+  // minibill-song.json drives him: "mouth" is how open his mouth is every 50 ms (0-9),
+  // "acts" are the song's parts (soft, chorus, drop, build, peak), "bursts" are the big
+  // moments that get a burst of notes. Press him again to stop.
+  // The banana tune below is archived: set BANANAS to true to bring it back.
   var BANANAS = false;
-  var CLIMAX = { id: "gfTk-0qSMaY", start: 199, length: 25 }; // 3:19, the build; key change hits at 3:23
-  var clip = null;
-  function endClimax(reason) {
-    var c = clip, wave = reason === "done"; clip = null;
-    if (c) c.stop();
-    state.singing = false; svg.classList.remove("sing");
-    var pnl = player.querySelector(".rp-panel");
-    mm.classList.toggle("aside", !!pnl && !pnl.hidden && state.mode === "perch");
-    if (state.ready && !state.hopping) settle();
-    btn.setAttribute("aria-pressed", "false");
-    if (wave) {
-      svg.classList.add("wave"); setTimeout(function () { svg.classList.remove("wave"); }, 1500);
-      showBubble("That one gets me every time.", null, 3200);
-    } else { clearTimeout(state.bubbleTimer); bubble.classList.remove("show"); }
+  var SONG_SRC = ROOT + "assets/audio/minibill-song.mp3", SONG_CUE = ROOT + "assets/audio/minibill-song.json";
+  var song = { audio: null, cue: null, raf: 0, act: "", bi: 0, fade: null };
+  function loadCue() {
+    if (song.cue || song.cueLoading) return;
+    song.cueLoading = true;
+    fetch(SONG_CUE).then(function (r) { return r.json(); }).then(function (j) { song.cue = j; }).catch(function () {});
   }
-  function singClimax() {
-    if (state.singing) { endClimax("stopped"); return; }
+  function setAct(a) {
+    if (a === song.act) return;
+    if (song.act) svg.classList.remove("act-" + song.act);
+    song.act = a;
+    if (a) svg.classList.add("act-" + a);
+  }
+  function frame() {
+    var au = song.audio; if (!au) return;
+    var c = song.cue, t = au.currentTime;
+    if (c) {
+      var i = Math.floor(t / c.hop), v = (+c.mouth.charAt(i) || 0) / 9, ahead = +c.mouth.charAt(i + 5) || 0;
+      svg.style.setProperty("--mx", (0.55 + v * 0.75).toFixed(2));
+      svg.style.setProperty("--my", (0.22 + v * 1.18).toFixed(2));
+      svg.classList.toggle("mclosed", v < 0.1);
+      svg.classList.toggle("inhale", v < 0.1 && ahead >= 4);   // a breath just before a phrase
+      var a = c.acts[0].act; c.acts.forEach(function (x) { if (t >= x.from) a = x.act; }); setAct(a);
+      var bs = c.bursts || [c.keyChange];
+      if (song.bi < bs.length && t >= bs[song.bi]) {
+        song.bi++; svg.classList.remove("burst"); void svg.getBoundingClientRect(); svg.classList.add("burst");
+        setTimeout(function () { svg.classList.remove("burst"); }, 2800);
+      }
+    }
+    song.raf = requestAnimationFrame(frame);
+  }
+  function endSong(bow) {
+    var au = song.audio; if (!au) return;
+    song.audio = null; clearInterval(song.fade); cancelAnimationFrame(song.raf);
+    try { au.pause(); } catch (e) {}
+    setAct(""); svg.classList.remove("burst", "lip", "mclosed", "inhale");
+    if (BL.music && BL.music.spin) BL.music.spin(false);
+    var done = function () { svg.classList.remove("bow", "sing"); state.singing = false; btn.setAttribute("aria-pressed", "false"); };
+    if (bow) { svg.classList.add("bow"); setTimeout(done, 1600); } else done();
+  }
+  function startSong() {
+    var au = new Audio(SONG_SRC); au.preload = "auto"; au.volume = 0.85;
+    song.audio = au; song.bi = 0; loadCue();
+    state.singing = true; btn.setAttribute("aria-pressed", "true");
+    svg.classList.add("sing", "lip", "mclosed");
+    clearTimeout(state.bubbleTimer); bubble.classList.remove("show");
+    if (BL.music) { if (BL.music.quiet) BL.music.quiet(); if (BL.music.spin) BL.music.spin(true); }
+    au.addEventListener("ended", function () { if (song.audio === au) endSong(true); });
+    au.addEventListener("error", function () { if (song.audio === au) endSong(false); });
+    var p = au.play(); if (p && p.catch) p.catch(function () { if (song.audio === au) endSong(false); });
+    song.raf = requestAnimationFrame(frame);
+  }
+  function stopSong() {   // pressed again: fade out quickly, no bow
+    var au = song.audio; if (!au || song.fade) return;
+    song.fade = setInterval(function () {
+      au.volume = Math.max(0, au.volume - 0.1);
+      if (au.volume <= 0.01) { clearInterval(song.fade); song.fade = null; endSong(false); }
+    }, 40);
+  }
+  function singSong() {
+    if (song.audio) { stopSong(); return; }
     if (document.body.classList.contains("playing")) return; // he is busy drilling
-    if (!BL.music || !BL.music.climax) return;
-    state.singing = true; svg.classList.add("sing"); btn.setAttribute("aria-pressed", "true");
-    clip = BL.music.climax(CLIMAX.id, CLIMAX.start, CLIMAX.length, function (reason) { clip = null; endClimax(reason); });
-    setTimeout(function () { if (state.singing) { settle(); showBubble("♪ My Heart Will Go On · Céline Dion", null, 0, true); } }, 80);
+    startSong();
   }
+  // Fetch his timing track once he is on screen, so his mouth moves from the first note.
+  setTimeout(loadCue, 4000);
+
   function sing() {
-    if (!BANANAS) { singClimax(); return; }
+    if (!BANANAS) { singSong(); return; }
     if (state.singing) { stopSong(false); return; }
     if (document.body.classList.contains("playing")) return; // he is busy drilling
     state.singing = true; svg.classList.add("sing"); btn.setAttribute("aria-pressed", "true");

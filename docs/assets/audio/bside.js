@@ -74,7 +74,7 @@ window.BL_BSIDE = [
       if (prev) try { prev(); } catch (e) {}
       var q = apiWaiters; apiWaiters = null; q.forEach(function (f) { f(); });
     };
-    var s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s);
+    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { var s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s); }
   }
   function addStyle() {
     if (document.getElementById("bs-style")) return;

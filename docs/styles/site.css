@@ -1234,3 +1234,8 @@ button.otc-card:hover, .otc-music-card:hover { transform: translateY(-2px); bord
 .rp-b .rp-pop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 7px 10px; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; white-space: nowrap; font-family: "Space Mono", monospace; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; }
 .rp-b .rp-pop span { white-space: normal; text-align: right; text-transform: none; letter-spacing: 0; font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 0.74rem; color: var(--ink-2); }
 .rp-b .rp-pop:hover { border-color: var(--orange); color: var(--orange-ink); }
+
+/* ---------- Record player as mini Bill's stage (no playlist) ---------- */
+.record-player.stage .rp-more, .record-player.stage .rp-panel { display: none !important; }
+a.otc-card { text-decoration: none; color: var(--ink); }
+a.otc-card:hover { transform: translateY(-2px); border-color: var(--ink); }

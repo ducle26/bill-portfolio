@@ -203,7 +203,7 @@
       '<div class="rp-b" hidden><div class="rp-yt"></div><p class="rp-note"><span data-rp="b-note">Celine Dion and a mixed bag, played by YouTube.</span></p><a class="rp-pop" href="' + ROOT + 'radio/index.html" target="bill-radio">Pop out ↗<span>keeps playing while you browse</span></a></div>' +
     "</div>";
   document.body.appendChild(rp);
-  if (!A_SIDE) rp.classList.add("b-only");
+  if (!A_SIDE) { rp.classList.add("b-only", "stage"); rp.querySelector(".rp-deck").setAttribute("aria-label", "Play mini Bill's song"); }
   var musicBtn = rp.querySelector(".rp-deck"), rpMore = rp.querySelector(".rp-more"), rpPanel = rp.querySelector(".rp-panel");
   var rpNow = rp.querySelector(".rp-now"), rpVol = rp.querySelector("#rp-vol"), nowTimer = null;
 
@@ -292,10 +292,10 @@
     clearTimeout(nowTimer); nowTimer = setTimeout(function () { rpNow.classList.remove("show"); }, text ? 7000 : 5000);
   }
   function updateMusicUi() {
-    rp.classList.toggle("on", music.on || music.bOn);
+    rp.classList.toggle("on", music.on || music.bOn || music.mOn);
     rp.classList.toggle("waiting", music.armed && !music.on);
-    musicBtn.setAttribute("aria-pressed", music.on || music.bOn ? "true" : "false");
-    if (!A_SIDE) musicBtn.title = music.bOn ? "Pause the music" : "Play my playlist";
+    musicBtn.setAttribute("aria-pressed", music.on || music.bOn || music.mOn ? "true" : "false");
+    if (!A_SIDE) musicBtn.title = music.mOn ? "Stop mini Bill's song" : "Mini Bill's song";
     if (!music.backend) return;
     var st = music.backend.state(), total = music.backend.tracks.length;
     musicBtn.title = music.on ? "Now playing: " + st.title + ". Press to pause." : "Play music";
@@ -356,7 +356,8 @@
     if (toggle || !music.bside.isPlaying()) music.bside.toggle();
   }
   function toggleMusic() {
-    if (!A_SIDE) { playB(true); return; }
+    // With the A-side archived and no playlist, the turntable is mini Bill's stage: it starts his song.
+    if (!A_SIDE) { if (window.BL && BL.mini && BL.mini.sing) BL.mini.sing(); return; }
     ensureBackend(function () {
       if (music.on) { stopMusic(0.5); setPref(false); }
       else { setSide("a"); setPref(true); startMusic(1.2); }
@@ -382,6 +383,7 @@
             onPlay: function (t) {
               stopMusic(0.3);
               if (bc) bc.postMessage({ type: "playing", id: myId });
+              document.dispatchEvent(new CustomEvent("bl:music-playing"));
               if (t && rpPanel.hidden) showNow("♪ " + t.title);
             },
             onState: function (on, code) {
@@ -449,6 +451,9 @@
   if (!gate) setTimeout(tryAutoplay, readPos().on ? 150 : 2500);
   BL.music = {
     stop: stopMusic, isOn: function () { return music.on || music.bOn; }, prefOn: musicPref,
+    // Mini Bill's song: hush the record player, and spin its disc while he sings.
+    quiet: function () { stopMusic(0.4); if (music.bside) music.bside.pause(); },
+    spin: function (on) { music.mOn = !!on; updateMusicUi(); },
     // Mini Bill's song: play part of a B-side song (by YouTube id) on the record player,
     // from `start` seconds for `length` seconds, then fade out and call onEnd.
     // Returns { stop } so he can cut it short.
