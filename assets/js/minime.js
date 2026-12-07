@@ -202,16 +202,46 @@
   bubble.innerHTML = '<span class="mm-say"></span><a class="mm-go" hidden></a>' +
     '<button type="button" class="mm-x" aria-label="Stop the tour">×</button>';
   document.body.appendChild(mm); document.body.appendChild(bubble);
-  // A little note over his head until someone makes him sing (once per visit).
+  var btn = mm.querySelector(".mm-btn"), svg = mm.querySelector("svg"), shadow = mm.querySelector(".mm-shadow");
+  var sayEl = bubble.querySelector(".mm-say"), goEl = bubble.querySelector(".mm-go"), xEl = bubble.querySelector(".mm-x");
+  // A little note over his head: once on every page (for a few seconds), and whenever a mouse
+  // points at him. Never while he talks or sings, and always kept inside the screen.
   var hint = document.createElement("span");
   hint.className = "mm-hint"; hint.setAttribute("aria-hidden", "true"); hint.textContent = "tap me, I sing! \u266A hehe";
   mm.appendChild(hint);
-  try { if (sessionStorage.getItem("bl-mm-sang")) mm.classList.add("sang"); } catch (e) {}
-  // Hide the note whenever his speech bubble is showing, however it was opened or closed.
-  new MutationObserver(function () { mm.classList.toggle("talking", bubble.classList.contains("show")); })
-    .observe(bubble, { attributes: true, attributeFilter: ["class"] });
-  var btn = mm.querySelector(".mm-btn"), svg = mm.querySelector("svg"), shadow = mm.querySelector(".mm-shadow");
-  var sayEl = bubble.querySelector(".mm-say"), goEl = bubble.querySelector(".mm-go"), xEl = bubble.querySelector(".mm-x");
+  var hintT = null, hintFit = null, pageHintDone = false;
+  function fitHint() {
+    hint.style.setProperty("--hdx", "0px");
+    var r = hint.getBoundingClientRect(), W = document.documentElement.clientWidth, dx = 0;
+    if (r.right > W - 8) dx = W - 8 - r.right; else if (r.left < 8) dx = 8 - r.left;
+    hint.style.setProperty("--hdx", Math.round(dx) + "px");
+  }
+  function showHint(ms) {
+    if (state.singing || bubble.classList.contains("show") || document.body.classList.contains("playing") || mm.classList.contains("aside")) return false;
+    clearTimeout(hintT); clearInterval(hintFit);
+    mm.classList.remove("hint-out"); mm.classList.add("hint-on"); fitHint();
+    hintFit = setInterval(fitHint, 300);              // he may hop while it shows
+    if (ms) hintT = setTimeout(hideHint, ms);
+    return true;
+  }
+  function hideHint(now) {
+    clearTimeout(hintT); clearInterval(hintFit);
+    if (now) { mm.classList.remove("hint-on", "hint-out"); return; }
+    if (!mm.classList.contains("hint-on")) return;
+    mm.classList.add("hint-out");
+    hintT = setTimeout(function () { mm.classList.remove("hint-on", "hint-out"); }, 260);
+  }
+  function pageHint(delay, ms) {
+    setTimeout(function () { if (!pageHintDone && showHint(ms)) pageHintDone = true; }, delay);
+  }
+  pageHint(1600, 5000);
+  new MutationObserver(function () {
+    if (bubble.classList.contains("show")) hideHint(true);   // he is talking: the note steps aside
+    else if (!pageHintDone) pageHint(500, 4500);          // ...and shows once he is done
+  }).observe(bubble, { attributes: true, attributeFilter: ["class"] });
+  var canHover = window.matchMedia("(hover: hover)");
+  btn.addEventListener("mouseenter", function () { if (canHover.matches) showHint(0); });
+  btn.addEventListener("mouseleave", function () { if (canHover.matches) { clearTimeout(hintT); hintT = setTimeout(function () { hideHint(); }, 900); } });
 
   var quiet = store.get("bl-mini", true) === "quiet";   // tour stopped for this visit
   var state = { at: null, mode: "perch", hopping: false, raf: null, singing: false, bubbleTimer: null, ready: false };
@@ -563,7 +593,7 @@
     state.singing = true; btn.setAttribute("aria-pressed", "true");
     svg.classList.add("sing", "lip", "mclosed");
     clearTimeout(state.bubbleTimer); bubble.classList.remove("show"); mm.classList.remove("talking");
-    mm.classList.add("sang"); try { sessionStorage.setItem("bl-mm-sang", "1"); } catch (e) {}
+    hideHint(true);
     if (BL.music) { if (BL.music.quiet) BL.music.quiet(); if (BL.music.spin) BL.music.spin(true); }
     au.addEventListener("ended", function () { if (song.audio === au) endSong(true); });
     au.addEventListener("error", function () { if (song.audio === au) endSong(false); });

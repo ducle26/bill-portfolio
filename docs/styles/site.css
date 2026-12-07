@@ -304,6 +304,7 @@ details.role ul { margin: 0.6rem 0 0.2rem; color: var(--ink-2); }
 
 /* ---------- Core samples (projects) ---------- */
 .cores { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-top: 2rem; }
+@media (min-width: 640px) { .cores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; } }
 .core { display: grid; grid-template-columns: 54px 1fr; gap: 14px; text-decoration: none; color: var(--ink); padding: 12px; border: 1px solid transparent; transition: border-color 150ms ease, transform 150ms ease; }
 .core:hover { border-color: var(--orange); color: var(--ink); transform: translateY(-3px); }
 .core .tube { height: 190px; border: 1px solid var(--ink); border-radius: 26px / 8px; position: relative; overflow: hidden; }
@@ -600,7 +601,7 @@ body.quarto-dark .headshot .frame:hover img { mix-blend-mode: normal; filter: no
 .about-mini { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 1.5rem; align-items: start; max-width: 760px; }
 .about-mini .headshot { padding: 0 0 22px 0; }
 .about-mini .headshot .dim-h { left: 0; right: 0; bottom: 0; }
-@media (max-width: 575.98px) { .about-mini { grid-template-columns: 96px minmax(0, 1fr); gap: 1rem; } }
+@media (max-width: 575.98px) { .about-mini { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; } .about-mini .headshot { width: 150px; } }
 
 /* =========================================================
    Journey map
@@ -687,7 +688,7 @@ details.role.flash { animation: flash 1.4s ease; }
 /* Keep the footer text clear of the record player */
 .nav-footer .nav-footer-left { padding-left: 104px; }
 @media (min-width: 1200px) { body.has-gauge .nav-footer .nav-footer-left { padding-left: 112px; } }
-@media (max-width: 767.98px) { .nav-footer .nav-footer-left { padding-left: 0; } .nav-footer { padding-bottom: 72px; } }
+@media (max-width: 767.98px) { .nav-footer .nav-footer-left { padding-left: 0; } .nav-footer { padding-bottom: 16px; } .nav-footer .nav-footer-center { display: none; } }
 
 /* =========================================================
    Phones and tablets (below 1200px)
@@ -1240,19 +1241,25 @@ button.otc-card:hover, .otc-music-card:hover { transform: translateY(-2px); bord
 a.otc-card { text-decoration: none; color: var(--ink); }
 a.otc-card:hover { transform: translateY(-2px); border-color: var(--ink); }
 
-/* Mini Bill's note: "tap me, I sing!" until he has sung once this visit */
+/* Mini Bill's note: shown briefly on each page and on hover (assets/js/minime.js) */
 .mm-hint {
-  position: absolute; bottom: calc(100% + 6px); left: 50%; --hx: -50%;
+  display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; --hx: -50%;
   white-space: nowrap; pointer-events: none;
   font-family: "Space Mono", monospace; font-size: 0.62rem; letter-spacing: 0.02em; line-height: 1.2;
   color: var(--orange-ink); background: var(--paper); border: 1px dashed var(--orange); border-radius: 10px; padding: 2px 7px;
-  transform: translateX(var(--hx)) rotate(-4deg);
-  animation: mm-hint-bob 2.4s ease-in-out infinite; transition: opacity 0.3s ease;
+  transform: translateX(calc(var(--hx) + var(--hdx, 0px))) rotate(-4deg);
 }
-.mm.talking .mm-hint, .mm.sang .mm-hint, body.playing .mm-hint { opacity: 0; animation: none; }
+.mm.hint-on .mm-hint { display: block; animation: mm-hint-in 260ms ease both, mm-hint-bob 2.4s ease-in-out 260ms 2; }
+.mm.hint-out .mm-hint { animation: mm-hint-out 250ms ease both; }
+body.playing .mm-hint { display: none; }
+@keyframes mm-hint-in { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+@keyframes mm-hint-out { to { opacity: 0; translate: 0 3px; } }
 @keyframes mm-hint-bob {
-  0%, 100% { transform: translateX(var(--hx)) rotate(-4deg) translateY(0); }
-  50% { transform: translateX(var(--hx)) rotate(-2deg) translateY(-3px); }
+  0%, 100% { transform: translateX(calc(var(--hx) + var(--hdx, 0px))) rotate(-4deg) translateY(0); }
+  50% { transform: translateX(calc(var(--hx) + var(--hdx, 0px))) rotate(-2deg) translateY(-3px); }
 }
 @media (max-width: 1199.98px) { .mm-hint { --hx: -18%; } }
-@media (prefers-reduced-motion: reduce) { .mm-hint { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mm.hint-on .mm-hint { animation: none; } }
+
+/* Home, laptop screens: keep the Path card's text and link clear of the turntable */
+@media (min-width: 1200px) { .home .route-card.sheet { padding-left: max(24px, calc(691px - 50vw)); } }
