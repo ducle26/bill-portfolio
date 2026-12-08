@@ -1,4 +1,10 @@
 <script>
+  // Navy blueprint only: a visitor who picked the old light mode gets switched back to navy.
+  (function () {
+    if (!document.body.classList.contains("quarto-dark") && window.quartoToggleColorScheme) window.quartoToggleColorScheme();
+  })();
+</script>
+<script>
   // Find the site root from Quarto's offset tag, then load the shared script.
   (function () {
     var meta = document.querySelector('meta[name="quarto:offset"]');

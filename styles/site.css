@@ -744,7 +744,26 @@ details.role.flash { animation: flash 1.4s ease; }
   .drill-view.open { height: calc(100vh - 16px); height: calc(100dvh - 16px); }
   .drill-view.open .dv-hint { display: none; }
 }
-@media print { .drill-view, .dv-scrim { display: none !important; } }
+@media print { .drill-view, .dv-scrim, #dv-backdrop { display: none !important; } }
+
+/* Navy blueprint only: no light/dark switch */
+.quarto-color-scheme-toggle { display: none !important; }
+
+/* =========================================================
+   Phones: the live well fills the screen behind the page, faded,
+   and drills down as you scroll. Text sits on light paper panels.
+   ========================================================= */
+#dv-backdrop { display: none; }
+@media (max-width: 767.98px) {
+  body.dv-bg #dv-backdrop { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.3; }
+  body.quarto-dark.dv-bg #dv-backdrop { opacity: 0.36; }
+  body.dv-bg #dv-backdrop .dv-canvas { position: absolute; inset: 0; }
+  body.dv-bg #quarto-content { position: relative; z-index: 1; }
+  body.dv-bg .descent > section {
+    background: color-mix(in srgb, var(--paper) 72%, transparent);
+    margin-left: -10px; margin-right: -10px; padding-left: 10px; padding-right: 10px;
+  }
+}
 
 /* Route strip under the greeting: larger type on phones so it can be read */
 @media (max-width: 600px) {

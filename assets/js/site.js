@@ -169,7 +169,7 @@
   // A-side: tracks listed in assets/audio/playlist.js, or the built-in music
   // (assets/js/field.js) when that list is empty. B-side: Bill's picks on YouTube.
   // The B-side songs are listed in assets/audio/bside.js, shared with the pop-out player.
-  var DEFAULT_VOL = 38;
+  var DEFAULT_VOL = 20;
   // The A-side (built-in music, assets/js/field.js and assets/audio/playlist.js) is archived.
   // Set A_SIDE to true to bring it back. While it is off, nothing plays until a visitor
   // presses the record player or the music card on the About page.
@@ -179,7 +179,7 @@
   // Starts when a page opens, or on the visitor's first tap where the browser holds sound back
   // until then. Loops, picks up where it left off on the next page, and stays off for the rest
   // of the visit once someone turns it off with the turntable. Mini Bill's song pauses it.
-  var BG_SRC = ROOT + "assets/audio/bg-embers.mp3", BG_VOL = 0.38;
+  var BG_SRC = ROOT + "assets/audio/bg-embers.mp3", BG_VOL = 0.20;
   var bg = { el: null, on: false, held: false, fadeT: null, armed: false };
   function bgEl() {
     if (bg.el) return bg.el;

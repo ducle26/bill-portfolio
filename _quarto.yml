@@ -57,10 +57,11 @@ filters:
 
 format:
   html:
+    # Navy blueprint only. The light theme stays listed (second) so Quarto keeps
+    # the quarto-dark class on <body>, but the toggle is hidden and dark is the default.
     theme:
-      light: styles/light.scss
       dark: styles/dark.scss
-    respect-user-color-scheme: true
+      light: styles/light.scss
     css:
       - assets/fonts/fonts.css
       - styles/site.css

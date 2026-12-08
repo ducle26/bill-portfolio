@@ -8,7 +8,9 @@
      at the surface, the tanks fill, and the flare lights.
    Press a rock layer to jump to it.
    Below 1200px wide the view shrinks to a small card in the corner;
-   press it to open the full view. */
+   press it to open the full view.
+   On phones (under 768px) the drawing also fills the screen behind the page,
+   faded, so the well drills down behind the text as you scroll. */
 (function () {
   "use strict";
   var canvas = document.getElementById("drill-canvas");
@@ -49,6 +51,10 @@
   var smallMq = window.matchMedia ? window.matchMedia("(max-width: 1199.98px)") : null;
   function isSmall() { return !!(smallMq && smallMq.matches); }
   function isOpen() { return !!(view && view.classList.contains("open")); }
+  // Phones: the canvas moves into a faded layer behind the page while the view is closed.
+  var bgMq = window.matchMedia ? window.matchMedia("(max-width: 767.98px)") : null;
+  var cbox = canvas.parentNode, cboxHome = cbox.parentNode, backdrop = null;
+  function isBackdrop() { return !!(backdrop && bgMq && bgMq.matches && !isOpen()); }
 
   function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
@@ -82,7 +88,7 @@
     compact = r.width < 140;
     W = Math.max(compact ? 40 : 220, r.width); H = Math.max(compact ? 70 : 200, r.height);
     TOP = compact ? 30 : (H < 420 ? 84 : 112); BOT = compact ? 5 : 22; LEFT = compact ? 0 : 34;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, isBackdrop() ? 1.5 : 2);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -399,7 +405,7 @@
 
     if (readout) {
       var L = layerAt(Math.min(shown, TD - 1)), html;
-      if (compact) {
+      if (compact || isBackdrop()) {
         html = "<span><b>" + Math.round(shown).toLocaleString("en-US") + " ft</b></span>";
       } else {
         html =
@@ -431,18 +437,27 @@
     toggle.setAttribute("aria-label", open ? "Close the live view" : "Open the live view");
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
+  function placeCanvas() {
+    if (!backdrop) return;
+    var bgOn = isBackdrop(), want = bgOn ? backdrop : cboxHome;
+    if (cbox.parentNode !== want) { if (want === cboxHome) cboxHome.insertBefore(cbox, cboxHome.firstChild); else want.appendChild(cbox); }
+    document.body.classList.toggle("dv-bg", bgOn);
+  }
   function openView() {
     if (!view || !isSmall() || isOpen()) return;
     view.classList.add("open"); if (scrim) scrim.classList.add("on");
-    label(); resize();
+    placeCanvas(); label(); resize();
   }
   function closeView() {
     if (!isOpen()) return;
     view.classList.remove("open"); if (scrim) scrim.classList.remove("on");
-    label(); resize();
+    placeCanvas(); label(); resize();
   }
   if (view) {
     place();
+    backdrop = document.createElement("div"); backdrop.id = "dv-backdrop"; backdrop.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(backdrop, document.body.firstChild);
+    placeCanvas();
     scrim = document.createElement("div"); scrim.className = "dv-scrim";
     scrim.addEventListener("click", closeView);
     document.body.appendChild(scrim);
@@ -452,8 +467,8 @@
     // Anywhere on the small card opens it.
     view.addEventListener("click", function () { if (isSmall() && !isOpen()) openView(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeView(); });
-    var onMq = function () { if (!isSmall()) closeView(); place(); resize(); };
-    if (smallMq) { if (smallMq.addEventListener) smallMq.addEventListener("change", onMq); else if (smallMq.addListener) smallMq.addListener(onMq); }
+    var onMq = function () { if (!isSmall()) closeView(); place(); placeCanvas(); resize(); };
+    [smallMq, bgMq].forEach(function (mq) { if (!mq) return; if (mq.addEventListener) mq.addEventListener("change", onMq); else if (mq.addListener) mq.addListener(onMq); });
   }
 
   /* ---------- Pointer: drag the bit, press a sidetrack, press a layer ---------- */
@@ -493,7 +508,7 @@
 
   window.addEventListener("resize", resize);
   window.addEventListener("load", buildLog);
-  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas.parentNode);
+  if ("ResizeObserver" in window) { var ro = new ResizeObserver(resize); ro.observe(cbox); }
   readVisited();
   resize();
   setTimeout(buildLog, 1500);

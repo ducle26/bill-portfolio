@@ -588,7 +588,7 @@
     if (bow) { svg.classList.add("bow"); setTimeout(done, 1600); } else done();
   }
   function startSong() {
-    var au = new Audio(SONG_SRC); au.preload = "auto"; au.volume = 0.85;
+    var au = new Audio(SONG_SRC); au.preload = "auto"; au.volume = 0.75;
     song.audio = au; song.bi = 0; loadCue();
     state.singing = true; btn.setAttribute("aria-pressed", "true");
     svg.classList.add("sing", "lip", "mclosed");
@@ -625,8 +625,8 @@
     if (AC) {
       try {
         audio = new AC();
-        var vol = parseInt(store.get("bl-vol"), 10); if (isNaN(vol)) vol = 38;
-        var master = audio.createGain(); master.gain.value = 0.5 * Math.max(0.35, Math.min(1.4, vol / 38));
+        var vol = parseInt(store.get("bl-vol"), 10); if (isNaN(vol)) vol = 20;
+        var master = audio.createGain(); master.gain.value = 0.5 * Math.max(0.35, Math.min(1.4, vol / 20));
         master.connect(audio.destination);
         if (audio.state === "suspended" && audio.resume) audio.resume();
         var start = audio.currentTime + 0.08, at = start;
